@@ -1,0 +1,87 @@
+{
+  "seq": 12,
+  "startedAt": 1793927321694,
+  "offsetMs": 167797,
+  "durationMs": 468,
+  "firstByteMs": 468,
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages/count_tokens?beta=true",
+    "headers": {
+      "accept": "application/json",
+      "content-type": "application/json",
+      "user-agent": "claude-cli/2.1.318 (external, cli)",
+      "x-claude-code-session-id": "f917bc34-9c4d-4b4f-aa6c-295d149e275b",
+      "x-stainless-arch": "x64",
+      "x-stainless-lang": "js",
+      "x-stainless-os": "Linux",
+      "x-stainless-package-version": "0.128.0",
+      "x-stainless-retry-count": "0",
+      "x-stainless-runtime": "node",
+      "x-stainless-runtime-version": "v26.12.1",
+      "anthropic-beta": "interleaved-thinking-2025-05-14,context-management-2025-06-27,token-counting-2024-11-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+      "anthropic-version": "2023-06-01",
+      "x-api-key": "[redacted:44 chars]",
+      "x-app": "cli",
+      "connection": "keep-alive",
+      "host": "127.0.0.1:4100",
+      "accept-encoding": "gzip, deflate, br, zstd",
+      "content-length": "1895"
+    },
+    "body": {
+      "model": "claude-haiku-5-5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "foo"
+        }
+      ],
+      "tools": [
+        {
+          "name": "Skill",
+          "description": "Invoke a skill.\n\nA skill is a packaged set of instructions the user or project has set up for a particular kind of task (deploy steps, a review checklist, a repo-specific workflow). Available skills appear in a system-reminder listing with one-line descriptions. When the task at hand is one a listed skill covers, call this tool first — the skill's instructions load into the turn for you to follow in place of your default approach; some skills instead run in a subagent and return the finished result. A skill that runs in the background returns only the agent's name — its result arrives later as a task notification, so don't wait on it or invoke it again in the meantime. Users may also ask for one by name (`/<name>`, or \"slash command\"); that's a request to invoke it.\n\n- `skill`: exact name from the listing, no leading slash. Plugin skills use `plugin:skill`. Directory-scoped skills are listed with a path prefix (`apps/web:deploy`); when both scoped and unscoped variants of a name exist, pick the one whose directory contains the files you're working on (most specific wins; unscoped otherwise).\n- `args`: optional arguments to pass through.\n\nOnly names from the listing (or that the user typed explicitly) are valid. Built-in CLI commands (`/help`, `/clear`, …) aren't skills. If a `<command-name>` block is already present this turn, the skill is loaded — follow it directly rather than calling again.\n",
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "skill": {
+                "description": "The name of a skill from the available-skills list. Do not guess names.",
+                "type": "string"
+              },
+              "args": {
+                "description": "Optional arguments for the skill",
+                "type": "string"
+              }
+            },
+            "required": [
+              "skill"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "server": "volc-dcdn",
+      "content-type": "application/json",
+      "content-length": "20",
+      "connection": "keep-alive",
+      "date": "Fri, 06 Nov 2026 01:08:42 GMT",
+      "x-request-id": "gw-04ca033701a1ae6698c100be9d",
+      "vary": "Accept-Encoding",
+      "via": "n62-083-202.bdcdn-sgedge05.ToB,n098-096-197-146.bdcdn-ussjc.ToB",
+      "x-request-ip": "13.52.235.98",
+      "x-tt-trace-tag": "id=5",
+      "x-dsa-trace-id": "1793927321063d1c514236cab21fd2783b43cf5f89",
+      "x-dsa-origin-status": "200",
+      "server-timing": "cdn-cache;desc=MISS,  origin;dur=294, edge;dur=164, cdn-cache;desc=MISS"
+    },
+    "body": {
+      "input_tokens": 919
+    }
+  }
+}

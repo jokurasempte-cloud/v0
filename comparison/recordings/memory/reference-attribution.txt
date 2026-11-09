@@ -1,0 +1,80 @@
+
+#1 [(initial prompt)] HEAD /api/hello -> 404 211ms
+
+#2 [(initial prompt)] POST /v1/messages?beta=true -> 200 8465ms
+  model=claude-haiku-5-5 max=128000 msgs=1 tools=[] fmt=json_schema tool_choice=null cc_entrypoint=cli
+  router: structured
+  last user: <session> Remember this for all future sessions: I always want Python code to use 4-space indentation and full type hints, and my name is Deniz from the payments team. Now create util.py with a typed add(a, b) function. </session> Write the title in the predom
+  reply: {"title":"util.py add function"}
+
+#3 [(initial prompt)] POST /v1/messages?beta=true -> 200 4675ms
+  model=claude-haiku-5-5 max=128000 msgs=2 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: <system-reminder> As you answer the user's questions, you can use the following context: # gitStatus This is the git status at the start of the conversation. Note that this status is a snapshot in time, and will not update during the conversation. Current bran
+  reply: [tool_use Bash {"command": "ls -la /tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work] [tool_use Read {"file_path": "/tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memo]
+
+#4 [(initial prompt)] POST /v1/messages?beta=true -> 200 5063ms
+  model=claude-haiku-5-5 max=128000 msgs=4 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] /tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memory/: total 0 drwxr-xr-x 2 vercel-sandbox vercel-sandbox 6 Nov 6 18:04 . drwxr-xr-x 3 vercel-sandbox vercel-sandbox 70 Nov 6 18:04 .. /tmp/cmp/ref-mem/work/: total 0 drwxr-xr-x 3 ver
+  reply: The memory directory is empty, so I'll save two memories: one for who you are, one for your Python style rules. [tool_use Write {"file_path": "/tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-w
+
+#5 [(initial prompt)] POST /v1/messages?beta=true -> 200 1772ms
+  model=claude-haiku-5-5 max=128000 msgs=6 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] File created successfully at: /tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memory/user-deniz-payments.md [tool_result] File created successfully at: /tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memory/python-style-
+  reply: Now the util.py file, following your style rules. [tool_use Write {"file_path": "/tmp/cmp/ref-mem/work/util.py", "content": "def add(a: int | floa]
+
+#6 [(initial prompt)] POST /v1/messages?beta=true -> 200 2631ms
+  model=claude-haiku-5-5 max=128000 msgs=8 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] File created successfully at: /tmp/cmp/ref-mem/work/util.py (file state is current in your context — no need to Read it back)
+  reply: [tool_use Bash {"command": "cd /tmp/cmp/ref-mem/work && python3 -c \"from util import add; prin]
+
+#7 [(initial prompt)] POST /v1/messages?beta=true -> 200 3254ms
+  model=claude-haiku-5-5 max=128000 msgs=10 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] 5 3.5
+  reply: I saved your preferences for future sessions and created `util.py`. **Memory:** I wrote two entries to the memory directory and indexed them in `MEMORY.md`: - Your profile: you're Deniz on the payment
+
+#8 [(initial prompt)] POST /v1/messages?beta=true -> 200 2871ms
+  model=claude-haiku-5-5 max=128000 msgs=12 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: prompt-suggestion
+  last user: [SUGGESTION MODE: Suggest what the user might naturally type next into Claude Code.] FIRST: Look at the user's recent messages and original request. Your job is to predict what THEY would type - not what you think they should do. THE TEST: Would they think "I 
+  reply: commit this
+
+#9 [Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.] POST /v1/messages?beta=true -> 200 3807ms
+  model=claude-haiku-5-5 max=128000 msgs=12 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.
+  reply: [tool_use Read {"file_path": "/tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memo] [tool_use Read {"file_path": "/tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memo]
+
+#10 [Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.] POST /v1/messages?beta=true -> 200 4844ms
+  model=claude-haiku-5-5 max=128000 msgs=14 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] 1 --- 2 name: python-style-preferences 3 description: "Deniz's required Python conventions - 4-space indentation and full type hints on all code" 4 metadata: 5 node_type: memory 6 type: feedback 7 originSessionId: 0379d8fd-7bc2-4c75-af2e-3e9ab6ef
+  reply: [tool_use Edit {"file_path": "/tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memo] [tool_use Edit {"file_path": "/tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memo] [tool_
+
+#11 [Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.] POST /v1/messages?beta=true -> 200 2614ms
+  model=claude-haiku-5-5 max=128000 msgs=16 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] The file /tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memory/python-style-preferences.md has been updated successfully. [tool_result] The file /tmp/cmp/ref-mem/home/.claude/projects/-tmp-cmp-ref-mem-work/memory/python-style-prefer
+  reply: [tool_use Write {"file_path": "/tmp/cmp/ref-mem/work/log_demo.py", "content": "import logging\n\]
+
+#12 [Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.] POST /v1/messages?beta=true -> 200 2121ms
+  model=claude-haiku-5-5 max=128000 msgs=18 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] File created successfully at: /tmp/cmp/ref-mem/work/log_demo.py (file state is current in your context — no need to Read it back)
+  reply: [tool_use Bash {"command": "cd /tmp/cmp/ref-mem/work && python3 log_demo.py", "description": "R]
+
+#13 [Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.] POST /v1/messages?beta=true -> 200 2277ms
+  model=claude-haiku-5-5 max=128000 msgs=20 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: v0
+  last user: [tool_result] INFO:__main__:hello
+  reply: I created `log_demo.py` at `/tmp/cmp/ref-mem/work/log_demo.py`. It logs `hello` at INFO level through the `logging` module, and running it prints `INFO:__main__:hello`. ```python import logging logger
+
+#14 [Thanks. One more standing preference: never use print for logging, always use the logging module. Create log_demo.py that logs hello at INFO level.] POST /v1/messages?beta=true -> 200 2666ms
+  model=claude-haiku-5-5 max=128000 msgs=22 tools=15 fmt=- tool_choice=null cc_entrypoint=cli
+  router: prompt-suggestion
+  last user: [SUGGESTION MODE: Suggest what the user might naturally type next into Claude Code.] FIRST: Look at the user's recent messages and original request. Your job is to predict what THEY would type - not what you think they should do. THE TEST: Would they think "I 
+  reply: commit these files

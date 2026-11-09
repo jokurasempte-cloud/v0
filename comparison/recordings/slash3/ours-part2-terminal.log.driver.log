@@ -1,0 +1,14 @@
+[driver +0.0s] mode=ws prompt="Create a file named notes.txt containing the text scan test, nothing else."
+[driver +2.0s] dialog: bypass permissions -> Yes, I accept
+[driver +6.1s] startup settled, sending prompt
+[driver +16.9s] notes.txt exists=true
+[driver +26.1s] menu: Enter
+[driver +36.1s] turn settled, lingering 25s for post-turn background calls
+[driver +61.1s] sending follow-up "/debug why does calc.py call os.system?"
+[driver +89.2s] follow-up settled, lingering 15s
+[driver +106.8s] sending follow-up "/team-onboarding"
+[driver +144.0s] follow-up settled, lingering 15s
+[driver +161.5s] sending follow-up "/init"
+[driver +207.5s] follow-up settled, lingering 15s
+[driver +225.0s] sending /exit
+[driver +225.9s] claude exited with 0

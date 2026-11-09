@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="description" content="Claude Code terminali — istekler yerel router üzerinden v0'a gider, model v0'dır." />
+    <title>Claude Code · v0 model</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/vendor/xterm.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+        <span class="brand-name">claude</span>
+        <span class="brand-sub" id="status-text">bağlanıyor…</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="icon-btn credit-btn" id="open-credit" aria-haspopup="dialog" aria-controls="credit-dialog" title="v0 kredi ve API anahtarı">
+          <span class="credit-dot" id="credit-dot" aria-hidden="true"></span>
+          <span class="sr-only">v0 kredi: </span><span id="credit-chip">Kredi</span>
+        </button>
+        <button type="button" class="icon-btn" id="toggle-log" aria-expanded="false" aria-controls="log-pane">
+          Konuşma <span class="count" id="log-count">0</span>
+        </button>
+        <button type="button" class="icon-btn" id="restart" aria-label="Claude Code'u yeniden başlat" title="Yeniden başlat">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout" id="layout">
+      <section class="terminal-pane" aria-label="Claude Code terminali">
+        <div id="terminal"></div>
+        <div class="drop-overlay" id="drop-overlay" hidden>
+          <p>Bırak — Claude Code&apos;a eklensin</p>
+        </div>
+        <div class="upload-toast" id="upload-toast" role="status" aria-live="polite" hidden></div>
+        <div class="exit-overlay" id="exit-overlay" hidden>
+          <p id="exit-text">Claude Code kapandı.</p>
+          <button type="button" class="primary" id="exit-restart">Yeniden başlat</button>
+        </div>
+      </section>
+
+      <aside class="log-pane" id="log-pane" aria-label="Router konuşma kaydı">
+        <div class="log-head">
+          <div>
+            <h2>Router trafiği</h2>
+            <p class="log-sub" id="log-sub">Claude Code → localhost router → v0 cevaplar</p>
+          </div>
+          <div class="log-head-actions">
+            <label class="check"><input type="checkbox" id="show-background" /> arka plan</label>
+            <button type="button" class="ghost" id="clear-log">Temizle</button>
+            <button type="button" class="ghost close-log" id="close-log" aria-label="Paneli kapat">×</button>
+          </div>
+        </div>
+        <div class="log-list" id="log-list" aria-live="polite">
+          <p class="empty" id="log-empty">Henüz istek yok. Terminalde Claude Code&apos;a bir şey yaz.</p>
+        </div>
+      </aside>
+    </main>
+
+    <nav class="extra-keys" aria-label="Ek tuşlar">
+      <button type="button" class="attach-btn" id="attach-file" aria-label="Dosya ekle" title="Dosya ekle">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+      </button>
+      <input type="file" id="attach-input" multiple hidden />
+      <div class="key-rows">
+        <div class="key-row">
+          <button type="button" data-key="esc">ESC</button>
+          <button type="button" data-key="/">/</button>
+          <button type="button" data-key="-">-</button>
+          <button type="button" data-key="home">HOME</button>
+          <button type="button" data-key="up" data-repeat aria-label="Yukarı ok">↑</button>
+          <button type="button" data-key="end">END</button>
+          <button type="button" data-key="pgup">PGUP</button>
+        </div>
+        <div class="key-row">
+          <button type="button" data-key="tab">TAB</button>
+          <button type="button" data-mod="ctrl" aria-pressed="false">CTRL</button>
+          <button type="button" data-mod="alt" aria-pressed="false">ALT</button>
+          <button type="button" data-key="left" data-repeat aria-label="Sol ok">←</button>
+          <button type="button" data-key="down" data-repeat aria-label="Aşağı ok">↓</button>
+          <button type="button" data-key="right" data-repeat aria-label="Sağ ok">→</button>
+          <button type="button" data-key="enter" aria-label="Enter">⏎</button>
+        </div>
+      </div>
+    </nav>
+
+    <dialog class="credit-dialog" id="credit-dialog" aria-labelledby="credit-title">
+      <div class="dialog-head">
+        <h2 id="credit-title">v0 kredi koruması</h2>
+        <button type="button" class="ghost" id="close-credit" aria-label="Kapat">×</button>
+      </div>
+
+      <section class="credit-summary" aria-live="polite">
+        <div class="credit-amount">
+          <span class="credit-total" id="credit-total">—</span>
+          <span class="credit-limit" id="credit-limit"></span>
+        </div>
+        <div class="credit-meter" aria-hidden="true"><span id="credit-meter-fill"></span></div>
+        <dl class="credit-facts">
+          <div><dt>Durum</dt><dd id="credit-state">—</dd></div>
+          <div><dt>Sohbet</dt><dd id="credit-chat">—</dd></div>
+          <div><dt>Son kontrol</dt><dd id="credit-checked">—</dd></div>
+          <div><dt>Kontrol aralığı</dt><dd id="credit-interval">—</dd></div>
+        </dl>
+        <p class="credit-error" id="credit-error" hidden></p>
+      </section>
+
+      <form class="key-form" id="key-form" autocomplete="off">
+        <div class="key-label-row">
+          <label for="key-input">v0 API anahtarı</label>
+          <span class="key-current" id="key-current">kayıtlı değil</span>
+        </div>
+        <input type="password" id="key-input" name="key" placeholder="v1:…" spellcheck="false" autocapitalize="off" autocomplete="off" required minlength="8" maxlength="512" />
+        <p class="key-help">Anahtarı <a href="https://v0.app/chat/settings/keys" target="_blank" rel="noopener noreferrer">v0.app → Settings → API Keys</a> sayfasından al. Kaydetmeden önce v0 API ile denenir; sadece bu sunucuda saklanır, tarayıcıya geri gönderilmez.</p>
+        <p class="key-message" id="key-message" role="status" hidden></p>
+        <div class="key-actions">
+          <button type="button" class="ghost" id="key-clear" hidden>Kayıtlı anahtarı sil</button>
+          <button type="submit" class="primary" id="key-save">Kaydet ve dene</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/vendor/xterm.js"></script>
+    <script src="/vendor/addon-fit.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+[driver +0.0s] mode=pty prompt="Create a file named notes.txt containing the text scan test, nothing else."
+[driver +6.0s] startup settled, sending prompt
+[driver +17.5s] notes.txt exists=true
+[driver +34.6s] turn settled, lingering 25s for post-turn background calls
+[driver +59.6s] sending follow-up "/goal the file goal.txt exists and contains the word done"
+[driver +81.3s] follow-up settled, lingering 15s
+[driver +98.8s] sending follow-up "/fork write the word forked into a file named fork.txt"
+[driver +120.2s] follow-up settled, lingering 15s
+[driver +137.8s] sending follow-up "/advisor"
+[driver +142.0s] menu: Enter
+[driver +164.8s] follow-up settled, lingering 15s
+[driver +182.3s] sending follow-up "/model claude-sonnet-5-5"
+[driver +197.3s] follow-up settled, lingering 15s
+[driver +214.8s] sending follow-up "/model claude-haiku-5-5"
+[driver +238.2s] follow-up settled, lingering 15s
+[driver +255.7s] sending follow-up "/debug why does calc.py call os.system?"
+[driver +286.6s] follow-up settled, lingering 15s
+[driver +304.1s] sending follow-up "/team-onboarding"
+[driver +337.2s] follow-up settled, lingering 15s
+[driver +354.7s] sending follow-up "/security-review"
+[driver +380.9s] follow-up settled, lingering 15s
+[driver +398.4s] sending follow-up "/branch scan-branch"
+[driver +413.6s] follow-up settled, lingering 15s
+[driver +431.1s] sending /exit
+[driver +432.1s] claude exited with 0

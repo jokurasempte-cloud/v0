@@ -1,0 +1,36 @@
+{
+  "seq": 1,
+  "offsetMs": 2250,
+  "durationMs": 505,
+  "firstByteMs": null,
+  "request": {
+    "method": "HEAD",
+    "path": "/api/hello",
+    "headers": {
+      "connection": "keep-alive",
+      "user-agent": "Bun/1.4.4",
+      "accept": "*/*",
+      "host": "127.0.0.1:4100",
+      "accept-encoding": "gzip, deflate, br, zstd"
+    },
+    "body": ""
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "server": "volc-dcdn",
+      "content-type": "application/json",
+      "content-length": "22",
+      "connection": "keep-alive",
+      "date": "Thu, 05 Nov 2026 21:47:51 GMT",
+      "x-request-id": "gw-2538771901a1adaeb87200584b",
+      "via": "n62-083-202.bdcdn-sgedge05.ToB,n098-096-197-145.bdcdn-ussjc.ToB",
+      "x-request-ip": "54.219.3.244",
+      "x-tt-trace-tag": "id=5",
+      "x-dsa-trace-id": "17939152712b85a58f18046eac9193b57d3290aa1e",
+      "x-dsa-origin-status": "404",
+      "server-timing": "cdn-cache;desc=MISS,  origin;dur=7, edge;dur=165, cdn-cache;desc=MISS"
+    },
+    "body": ""
+  }
+}

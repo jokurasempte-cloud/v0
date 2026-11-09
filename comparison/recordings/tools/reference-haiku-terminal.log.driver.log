@@ -1,0 +1,12 @@
+[driver +0.0s] mode=pty prompt="Do these steps in order, one tool call per step: 1) Bash: run `mkdir -p demo && echo alpha > demo/a.txt`. 2) Read demo/a.txt. 3) Edit demo/a.txt replacing alpha with beta. 4) Write demo/nb.ipynb as an empty Jupyter notebook (nbformat 4, no cells), then use NotebookEdit to insert one code cell containing print(1). 5) Use the Agent tool with a general-purpose subagent to count the files in demo/ and report the number. 6) Use AskUserQuestion to ask me whether to keep the demo folder (options Keep / Delete). 7) Use CronCreate to schedule a one-off prompt \"check demo\" 60 minutes from now, then CronList, then CronDelete it. 8) Finally Write done.txt containing ok."
+[driver +2.0s] dialog: custom API key -> Yes
+[driver +3.6s] dialog: bypass permissions -> Yes, I accept
+[driver +7.7s] startup settled, sending prompt
+[driver +118.2s] menu: Enter
+[driver +168.0s] done.txt exists=true
+[driver +214.9s] turn settled, lingering 25s for post-turn background calls
+[driver +239.9s] sending follow-up "Call ListAgents. Then use EnterPlanMode, plan to write plan.txt containing planned, call ExitPlanMode, and after approval write plan.txt."
+[driver +290.9s] menu: Enter
+[driver +319.5s] follow-up settled, lingering 15s
+[driver +334.5s] sending /exit
+[driver +335.4s] claude exited with 0

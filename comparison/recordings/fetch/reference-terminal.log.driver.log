@@ -1,0 +1,12 @@
+[driver +0.0s] mode=pty prompt="First use the WebSearch tool to find the current Node.js LTS major version. Then use the WebFetch tool to read https://example.com and get its main heading. Finally write a file named result.txt with exactly two lines: the heading, then the Node.js LTS major version."
+[driver +1.5s] dialog: custom API key -> Yes
+[driver +3.1s] dialog: bypass permissions -> Yes, I accept
+[driver +6.7s] startup settled, sending prompt
+[driver +42.5s] result.txt exists=true
+[driver +60.0s] turn settled, lingering 25s for post-turn background calls
+[driver +85.0s] sending follow-up "/compact"
+[driver +173.5s] follow-up settled, lingering 15s
+[driver +188.5s] sending follow-up "Which file did you create and what is on its first line? Answer in one short sentence."
+[driver +204.0s] follow-up settled, lingering 15s
+[driver +219.0s] sending /exit
+[driver +219.9s] claude exited with 0

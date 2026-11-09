@@ -1,0 +1,32 @@
+{
+  "seq": 28,
+  "startedAt": 1793980660269,
+  "offsetMs": 523092,
+  "durationMs": 4,
+  "firstByteMs": 4,
+  "request": {
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": {
+      "host": "127.0.0.1:4200",
+      "user-agent": "curl/8.21.0",
+      "accept": "*/*"
+    },
+    "body": ""
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "date": "Fri, 06 Nov 2026 15:57:40 GMT",
+      "connection": "keep-alive",
+      "keep-alive": "timeout=5",
+      "transfer-encoding": "chunked"
+    },
+    "body": {
+      "message": "hello"
+    }
+  }
+}

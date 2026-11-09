@@ -1,0 +1,33 @@
+#1 +9554ms HEAD /api/hello [-] 200 17ms model=undefined max=undefined msgs=undefined tools=0 size=2
+#2 +16453ms POST /v1/messages?beta=true [helper] 200 23ms model=claude-opus-5-5 max=128000 msgs=1 tools=0 size=4120
+   thinking=undefined effort=medium keys=max_tokens,messages,metadata,model,output_config,stream,system,tools
+   system=[70,57,3059] cache=["-","-","-"] beta=claude-code-20250219,interleaved-thinking-2025-05-14,redact-thinking-2026-02-12,context-management-2025-06-27,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,structured-outputs-2025-12-15
+   user: <session>
+Create a file named hello.py that prints 'Hello from Claude Code', then run it with python3 and tell me the output.
+</session>
+
+Write the title in the
+   -> blocks=["text"] stop=end_turn events={"message_start":1,"content_block_start":1,"ping":1,"content_block_delta":1,"content_block_stop":1,"message_delta":1,"message_stop":1}
+   usage start={"input_tokens":1229,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":1,"service_tier":"standard"} end={"input_tokens":1229,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":7}
+   text: {"title":"hello.py"}
+#3 +16457ms POST /v1/messages?beta=true [agent] 200 8042ms model=claude-opus-5-5 max=128000 msgs=2 tools=13 size=52157
+   thinking={"type":"adaptive","display":"updates"} effort=high keys=context_management,max_tokens,messages,metadata,model,output_config,stream,system,thinking,tools
+   system=[70,57,6031] cache=["-","ephemeral","ephemeral"] beta=claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,advanced-tool-use-2025-11-20,effort-2025-11-24,thinking-display-updates-2026-08-18
+   user: [reminder]
+ Create a file named hello.py that prints 'Hello from Claude Code', then run it with python3 and tell me the output.
+   -> blocks=["text","tool_use"] stop=tool_use events={"message_start":1,"content_block_start":2,"ping":1,"content_block_delta":4,"content_block_stop":2,"message_delta":1,"message_stop":1}
+   usage start={"input_tokens":17248,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":1,"service_tier":"standard"} end={"input_tokens":17248,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":41}
+   text: I'll create the file and run it.
+#4 +24761ms POST /v1/messages?beta=true [agent] 200 7626ms model=claude-opus-5-5 max=128000 msgs=4 tools=13 size=52657
+   thinking={"type":"adaptive","display":"updates"} effort=high keys=context_management,max_tokens,messages,metadata,model,output_config,stream,system,thinking,tools
+   system=[70,57,6031] cache=["-","ephemeral","ephemeral"] beta=claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,advanced-tool-use-2025-11-20,effort-2025-11-24,thinking-display-updates-2026-08-18
+   user: [tool_result]
+   -> blocks=["tool_use"] stop=tool_use events={"message_start":1,"content_block_start":1,"ping":1,"content_block_delta":4,"content_block_stop":1,"message_delta":1,"message_stop":1}
+   usage start={"input_tokens":17415,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":1,"service_tier":"standard"} end={"input_tokens":17415,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":33}
+#5 +32618ms POST /v1/messages?beta=true [agent] 200 6856ms model=claude-opus-5-5 max=128000 msgs=6 tools=13 size=53020
+   thinking={"type":"adaptive","display":"updates"} effort=high keys=context_management,max_tokens,messages,metadata,model,output_config,stream,system,thinking,tools
+   system=[70,57,6031] cache=["-","ephemeral","ephemeral"] beta=claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,advanced-tool-use-2025-11-20,effort-2025-11-24,thinking-display-updates-2026-08-18
+   user: [tool_result]
+   -> blocks=["text"] stop=end_turn events={"message_start":1,"content_block_start":1,"ping":1,"content_block_delta":5,"content_block_stop":1,"message_delta":1,"message_stop":1}
+   usage start={"input_tokens":17536,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":1,"service_tier":"standard"} end={"input_tokens":17536,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":52}
+   text: Created `/tmp/cmp/ours/work/hello.py`:  ```python print("Hello from Claude Code") ```  Running `python3 hello.py` outputs:  ``` Hello from Claude Code ```

@@ -1,0 +1,4 @@
+[driver +0.0s] mode=pty prompt="Use WebFetch to read https://example.com and write the page's main heading into a file named title.txt, nothing else."
+[driver +2.0s] dialog: custom API key -> Yes
+[driver +3.6s] dialog: bypass permissions -> Yes, I accept
+[driver +7.7s] startup settled, sending prompt

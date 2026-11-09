@@ -1,0 +1,5 @@
+[driver +0.0s] mode=pty prompt="Do these steps in order, one tool call per step: 1) Bash: run `mkdir -p demo && echo alpha > demo/a.txt`. 2) Read demo/a.txt. 3) Edit demo/a.txt replacing alpha with beta. 4) Write demo/nb.ipynb as an empty Jupyter notebook (nbformat 4, no cells), then use NotebookEdit to insert one code cell containing print(1). 5) Use the Agent tool with a general-purpose subagent to count the files in demo/ and report the number. 6) Use AskUserQuestion to ask me whether to keep the demo folder (options Keep / Delete). 7) Use CronCreate to schedule a one-off prompt \"check demo\" 60 minutes from now, then CronList, then CronDelete it. 8) Finally Write done.txt containing ok."
+[driver +1.5s] dialog: custom API key -> Yes
+[driver +3.1s] dialog: bypass permissions -> Yes, I accept
+[driver +6.7s] startup settled, sending prompt
+[driver +17.1s] menu: Enter
