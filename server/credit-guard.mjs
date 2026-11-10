@@ -10,7 +10,7 @@
 // Every V0_CREDIT_POLL_SECONDS (15) it reads GET /v1/reports/usage of the v0 Platform API with the
 // key saved from the preview UI (.bridge/v0-api-key, see v0-key.mjs) or V0_API_KEY, takes the chat
 // that produced the newest usage event (or V0_CHAT_ID) and sums that chat's cost, so every new v0
-// chat starts at 0. At V0_CREDIT_STOP_AT (V0_CREDIT_LIMIT - 0.8 = $4.20) it ends the listen session
+// chat starts at 0. At V0_CREDIT_STOP_AT (V0_CREDIT_LIMIT - 1.2 = $3.80) it ends the listen session
 // and answers every Claude Code request with a stop notice, so Claude Code halts at its next model
 // call, after the running tool has finished. v0 then writes MUSTREAD.md and runs --finalize.
 // Spent amounts are only kept in memory and in the local, gitignored status file for the preview
@@ -31,7 +31,7 @@ const LOCK_FILE = path.join(BRIDGE_DIR, 'credit-guard.pid')
 const DISMISSED_FILE = path.join(BRIDGE_DIR, 'credit-dismissed.json')
 
 const LIMIT = Number(process.env.V0_CREDIT_LIMIT || 5)
-const STOP_AT = Number(process.env.V0_CREDIT_STOP_AT || LIMIT - 0.8)
+const STOP_AT = Number(process.env.V0_CREDIT_STOP_AT || LIMIT - 1.2)
 export const POLL_SECONDS = Number(process.env.V0_CREDIT_POLL_SECONDS || 15)
 const POLL_MS = POLL_SECONDS * 1000
 const MAX_PAGES = 30

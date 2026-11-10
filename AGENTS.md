@@ -163,7 +163,7 @@ Yanıt biçimi:
 
 ### Kredi koruması (`server/credit-guard.mjs`)
 
-`index.mjs` bunu kendiliğinden başlatır. v0 yoklama yapmaz; script her 15 sn'de (`V0_CREDIT_POLL_SECONDS`) v0 Platform API'den (`GET /v1/reports/usage`; anahtar önizlemedeki **Kredi** panelinden kaydedilen `.bridge/v0-api-key`, yoksa `V0_API_KEY`) son 24 saatte en son kredi harcayan v0 sohbetini (ya da `V0_CHAT_ID`) bulur ve o sohbetin toplamını hesaplar. Yeni her sohbet 0'dan başlar. Toplam `V0_CREDIT_STOP_AT` değerine (varsayılan `V0_CREDIT_LIMIT` 5 − 0,8 = $4,20) ulaşınca:
+`index.mjs` bunu kendiliğinden başlatır. v0 yoklama yapmaz; script her 15 sn'de (`V0_CREDIT_POLL_SECONDS`) v0 Platform API'den (`GET /v1/reports/usage`; anahtar önizlemedeki **Kredi** panelinden kaydedilen `.bridge/v0-api-key`, yoksa `V0_API_KEY`) son 24 saatte en son kredi harcayan v0 sohbetini (ya da `V0_CHAT_ID`) bulur ve o sohbetin toplamını hesaplar. Yeni her sohbet 0'dan başlar. Toplam `V0_CREDIT_STOP_AT` değerine (varsayılan `V0_CREDIT_LIMIT` 5 − 1,2 = $3,80) ulaşınca:
 - Dinlemeyi bitirir ve Claude Code'un her isteğine "durduruldu, MUSTREAD.md" diye kendisi cevap verir. Claude Code çalışan aracını bitirir, bir sonraki model isteğinde bu cevabı alıp turu kapatır: güvenli nokta budur, yarım araç çağrısı kalmaz.
 - `bridge-cli wait`/`listen` **exit 4 (`CREDIT_STOP`)** ile çıkar ve v0'ın adımlarını yazar. v0 durdurmayı **yalnızca dinleme sırasında** bu çıkıştan öğrenir; dinlemiyorken kredi ya da durdurma kontrolü yapmaz.
 
