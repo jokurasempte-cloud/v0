@@ -10,7 +10,7 @@ Ayrıntı ilgili bölümde; buradaki her madde bağlayıcıdır. Bir kural deği
 - Dinleme modunda işi Claude Code araçlarıyla yap; v0 araçları yalnızca istisnalar için (bölüm 6).
 - `wait`'i kısa ve ön planda çalıştır (`wait 100`), uzun `sleep` ile yoklama yapma (bölüm 6, Bekleme döngüsü).
 - `CREDIT_STOP` (exit 4) görünce yeni işe başlama: `MUSTREAD.md` + `--finalize`. Kredi tutarı hiçbir yere yazılmaz (bölüm 6, Kredi koruması).
-- Bypass, auto mod, güncelleyici ve gizli anahtar ayarlarını bozma (bölüm 4).
+- Bypass, auto mod, güncelleyici, gizli anahtar ve varsayılan model/effort (`claude-fable-5-2`, `high`) ayarlarını bozma (bölüm 4).
 - `comparison/CALISMA_RAPORU.md`'yi yalnızca teknik yenileme ya da sorun olduğunda oku ve düzenle (bölüm 2, 8).
 - Testte ana `:3000` örneğini durdurma ve arayüzünü agent-browser ile açma; ikinci örneğe her zaman `BRIDGE_DIR` ver (bölüm 7).
 - Anahtarları asla repoya yazma; commit öncesi `sk-ant-` / `vck_` ara (bölüm 7).
@@ -91,7 +91,8 @@ Hepsi `server/claude-session.mjs` içinde ve `scripts/verify-setup.mjs` tarafın
 - **Gizli anahtarlar** (`ANTHROPIC_API_KEY`, `AI_GATEWAY_API_KEY`, `VERCEL_OIDC_TOKEN`) Claude Code ortamından silinir. Kimlik doğrulama `ANTHROPIC_AUTH_TOKEN = ROUTER_TOKEN` ile yapılır.
 - **Sohbet geçmişi GitHub'a sürekli gitmez.** `withoutHistoryHooks` eski kurulumların `Stop`/`SessionEnd` → `history-sync.mjs` hook'larını siler (kullanıcının diğer hook'ları korunur). Geçmiş yalnızca kredi durdurmasında `--finalize` ile itilir.
 - Onboarding, tema ve klasör güveni önceden kabul edilir (`hasCompletedOnboarding`, `projects[workdir].hasTrustDialogAccepted`).
-- Ek bayraklar `CLAUDE_ARGS` ile verilir (ör. `--model claude-opus-5-5 --effort high`). `CLAUDE_ROUTER_URL` araya kayıt proxy'si koymak içindir. `CLAUDE_WORKDIR` çalışma klasörü (varsayılan `~/claude-workspace`), `BRIDGE_DIR` posta kutusu.
+- **Varsayılan model ve effort v0 sohbetiyle aynı:** `claudeArgs()` `CLAUDE_ARGS`'ta yoksa `--model claude-fable-5-2 --effort high` ekler (`DEFAULT_MODEL`, `DEFAULT_EFFORT`; v0'da Claude Fable 5.2, Thinking High). Kullanıcı v0'da model ya da thinking seviyesini değiştirirse bu iki sabiti de güncelle.
+- Ek bayraklar `CLAUDE_ARGS` ile verilir (ör. `--model claude-opus-5-5 --effort high`; verilen `--model` / `--effort` varsayılanın yerine geçer). `CLAUDE_ROUTER_URL` araya kayıt proxy'si koymak içindir. `CLAUDE_WORKDIR` çalışma klasörü (varsayılan `~/claude-workspace`), `BRIDGE_DIR` posta kutusu.
 - Sunucu açılırken ve SIGINT/SIGTERM alınca `claude daemon stop --any` ile `/fork` daemon'u kapatılır (eski token'la 401 alan süreçler kalmasın).
 
 ## 5. Güncelleme sonrası doğrulama

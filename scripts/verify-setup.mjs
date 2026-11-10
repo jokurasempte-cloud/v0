@@ -250,6 +250,17 @@ if (session) {
   else if (badArgs.length) fail(`${BYPASS} her zaman tam bir kez eklenmiyor`, badArgs.map(({ extra, label }) => `${label}: ${JSON.stringify(claudeArgs(extra))}`).join('\n'))
   else ok(`${BYPASS} her durumda ekleniyor (${argCases.map((c) => c.label).join(' / ')})`)
 
+  if (typeof claudeArgs === 'function') {
+    const valueOf = (args, flag) => args[args.indexOf(flag) + 1]
+    const defaults = claudeArgs([])
+    const overridden = claudeArgs(['--model', 'x', '--effort=low'])
+    const defaultsOk = valueOf(defaults, '--model') === session.DEFAULT_MODEL && valueOf(defaults, '--effort') === session.DEFAULT_EFFORT
+    const overrideOk = overridden.filter((arg) => arg === '--model').length === 1 && !overridden.includes('--effort')
+    if (!session.DEFAULT_MODEL || !defaultsOk) fail('Varsayılan model/effort eklenmiyor', `CLAUDE_ARGS boşken: ${JSON.stringify(defaults)}`)
+    else if (!overrideOk) fail('CLAUDE_ARGS varsayılan model/effort değerini ezmiyor', JSON.stringify(overridden))
+    else ok(`Varsayılan oturum: --model ${session.DEFAULT_MODEL} --effort ${session.DEFAULT_EFFORT} (CLAUDE_ARGS ezer)`)
+  }
+
   // Simulates leftovers an update or a manual /config change could leave behind.
   mkdirSync(CLAUDE_CONFIG_DIR, { recursive: true })
   writeFileSync(

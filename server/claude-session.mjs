@@ -25,8 +25,20 @@ const CLAUDE_ARGS = (process.env.CLAUDE_ARGS || '').split(/\s+/).filter(Boolean)
 // a `claude --resume`, background sessions (/fork) and a terminal restart.
 export const ALWAYS_ARGS = ['--dangerously-skip-permissions']
 
+// Sessions start on the model and thinking level of the v0 chat that answers them
+// (Claude Fable 5.2, High). A --model / --effort in CLAUDE_ARGS replaces the matching default.
+export const DEFAULT_MODEL = 'claude-fable-5-2'
+export const DEFAULT_EFFORT = 'high'
+
+const hasFlag = (args, flag) => args.some((arg) => arg === flag || arg.startsWith(`${flag}=`))
+
 export function claudeArgs(extra = CLAUDE_ARGS) {
-  return [...ALWAYS_ARGS.filter((flag) => !extra.includes(flag)), ...extra]
+  return [
+    ...ALWAYS_ARGS.filter((flag) => !extra.includes(flag)),
+    ...(hasFlag(extra, '--model') ? [] : ['--model', DEFAULT_MODEL]),
+    ...(hasFlag(extra, '--effort') ? [] : ['--effort', DEFAULT_EFFORT]),
+    ...extra,
+  ]
 }
 // Lets a recording proxy sit between Claude Code and the router (see comparison/).
 const CLAUDE_BASE_URL_OVERRIDE = process.env.CLAUDE_ROUTER_URL
