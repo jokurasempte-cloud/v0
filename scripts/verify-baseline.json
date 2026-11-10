@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-07T16:33:10.343Z",
-  "claudeCodeVersion": "2.1.319",
+  "updatedAt": "2026-11-10T13:56:31.204Z",
+  "claudeCodeVersion": "2.1.322",
   "classification": {
     "comparison/recordings/batch/ours/002-POST-v1_messages.json": "structured",
     "comparison/recordings/batch/ours/003-POST-v1_messages.json": "v0",
