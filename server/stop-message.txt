@@ -1,0 +1,34 @@
+=================== v0 KREDİ SINIRI: $4.20 ===================
+Bu v0 sohbeti kredi sınırına ulaştı. Bash komutları artık engelleniyor
+ve kesiliyor. Sadece git komutları (git add / commit / push) çalışır.
+
+HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
+
+1. Yaptığın her şeyi EN GÜVENLİ NOKTADA bırak. Yarım dosya, kırık kod,
+   bozuk ayar bırakma. Yarım kalan bir değişikliği ya güvenle bitir ya da
+   çalışan son hâline geri al.
+
+2. MUSTREAD.md dosyasını proje köküne yaz (Write aracıyla, Bash engelli).
+   Eksiksiz olsun, hiçbir önemli ayrıntıyı kaçırma:
+   - Bu sohbette yapılan HER ŞEY: eklenen, değişen, silinen dosyalar ve nedenleri.
+   - Alınan kararlar, kullanılan komutlar, ayarlar, ortam değişkenlerinin
+     ADLARI (değerlerini asla yazma).
+   - Karşılaşılan hatalar, nasıl çözüldükleri, hâlâ açık olan sorunlar.
+   - YARIM KALAN İŞLER: tam olarak nerede kalındı, sıradaki adım ne,
+     hangi dosyalara bakılmalı.
+   - Yarım kalan hiçbir şey yoksa ve proje bittiyse en başa açıkça
+     "PROJE BİTTİ" yaz.
+   - Bir sonraki sohbetin işine yarayacak notlar.
+
+3. Tüm dosyaları ve MUSTREAD.md'yi GitHub'a kaydet. SADECE main dalı var:
+   yeni dal OLUŞTURMA, başka dala geçme. Komutları sade çalıştır
+   (commit mesajında ; && || kullanma, push için networkProviders ["github"]):
+     git add -A
+     git commit -m "MUSTREAD: kredi sinirinda calisma kaydi"
+     git push origin HEAD:main
+   Push reddedilirse: git pull --rebase origin main, sonra tekrar push.
+
+4. Kullanıcıya şunu söyle: "Kredi sınırına gelindi. Her şey MUSTREAD.md'ye
+   yazıldı ve GitHub main dalına kaydedildi. Yeni bir v0 sohbeti açıp
+   'MUSTREAD.md dosyasını oku, kaldığın yerden devam et' yaz."
+===============================================================

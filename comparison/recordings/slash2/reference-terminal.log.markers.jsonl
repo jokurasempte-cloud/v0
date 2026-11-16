@@ -1,9 +1,0 @@
-{"at":1793979602544,"line":"/goal the file goal.txt exists and contains the word done"}
-{"at":1793979641750,"line":"/fork write the word forked into a file named fork.txt"}
-{"at":1793979680741,"line":"/advisor"}
-{"at":1793979725249,"line":"/model claude-sonnet-5-5"}
-{"at":1793979757826,"line":"/model claude-haiku-5-5"}
-{"at":1793979798654,"line":"/debug why does calc.py call os.system?"}
-{"at":1793979847088,"line":"/team-onboarding"}
-{"at":1793979897705,"line":"/security-review"}
-{"at":1793979941351,"line":"/branch scan-branch"}

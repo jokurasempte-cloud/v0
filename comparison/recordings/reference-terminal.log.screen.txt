@@ -1,818 +1,0 @@
-78
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-DetectedacustomAPIkeyinyourenvironment
-
-ANTHROPIC_API_KEY:sk-ant-...KrMYi5MFrxGeOtANz4Ct
-
-DoyouwanttousethisAPIkey?
-
-Yes
-❯No(recommended)
-
-Entertoconfirm·Esctocancel
-[>0q❯Yes No (recommended)
-
-
-[>4m[<u[>0q
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-WARNING:ClaudeCoderunninginBypassPermissionsmode
-
-InBypassPermissionsmode,ClaudeCodewillnotaskforyourapprovalbeforerunningpotentiallydangerous
-commands.
-Thismodeshouldonlybeusedinasandboxedcontainer/VMthathasrestrictedinternetaccessandcaneasilybe
-restoredifdamaged.
-
-Byproceeding,youacceptallresponsibilityforactionstakenwhilerunninginBypassPermissionsmode.
-
-https://code.claude.com/docs/en/security
-
-❯No,exit
-Yes,Iaccept
-
-Entertoconfirm·Esctocancel
- No, exit❯Yes, I accept
-
-
-[>4m[<u ▐▛███▛█ClaudeCodev2.1.318
-▝▜██████▀Opus5.5withhigheffort·APIUsageBilling
- ▝▝▝▝/tmp/cmp/ref/work
-
-
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·←foragents●high·/effort
-[>0qC                
-reatea 
-
-
- f 
-
-
-i 
-
-
-le 
-
-
-  
-
-
-na 
-
-
-m 
-
-
-ed 
-
-
- h 
-
-
-e 
-
-
-ll 
-
-
-o 
-
-
-. 
-
-
-p 
-
-
-y 
-
-
-t 
-
-
-h 
-
-
-at 
-
-
-  
-
-
-p 
-
-
-r 
-
-
-i 
-
-
-nt 
-
-
-s 
-
-
-  
-
-
-' 
-
-
-H 
-
-
-el 
-
-
-lo 
-
-
-  
-
-
-fr 
-
-
-o 
-
-
-m 
-
-
-C 
-
-
-l 
-
-
-a 
-
-
-u 
-
-
-d 
-
-
-e 
-
-
-  
-
-
-C 
-
-
-od 
-
-
-e 
-
-
-' 
-
-
-, 
-
-
- t 
-
-
-he 
-
-
-n 
-
-
-  
-
-
-r 
-
-
-u 
-
-
-n 
-
-
-i 
-
-
-t 
-
-
-  
-
-
-w 
-
-
-i 
-
-
-t 
-
-
-h 
-
-
-py 
-
-
-t 
-
-
-h 
-
-
-on 
-
-
-3 
-
-
-  
-
-
-a 
-
-
-n 
-
-
-d 
-
-
-  
-
-
-t 
-
-
-e 
-
-
-l 
-
-
-l 
-
-
-  
-
-
-m 
-
-
-e 
-
-
-  
-
-
-t 
-
-
-h 
-
-
-e 
-
-
-  
-
-
-out 
-
-
-p 
-
-
-ut 
-
-
-. 
-
-
-❯ Create a file named hello.py that prints 'Hello from Claude Code', then run it with python3 and tell me the output.   · Scurrying… 
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·esctointerrupt·←foragents●high·/effort
-✢g
-
-
-
-
-
-*n
-
-
-
-
-
-✶
-
-
-
-
-
-i…
-
-
-
-
-
-✻
-
-
-
-
-
-✽yg
-
-
-
-
-
-rn
-
-
-
-
-
-✻ri
-
-
-
-
-
-✶uy
-
-
-
-
-
-*
-
-
-
-
-
-✢cr
-
-
-
-
-
-·Sr
-
-
-
-
-
-u
-
-
-
-
-
-✢c
-
-
-
-
-
-*S
-
-
-
-
-
-✶
-
-
-
-
-
-✻
-
-
-
-
-
-✽
-
-
-
-
-
-✻
-
-
-
-
-
-✶
-
-
-
-
-
-*
-
-
-
-
-
-✢
-
-
-
-
-
-Working… 
-
-
-
-
-
-●I'll createthefileandrunit.✢ Working… ❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·esctointerrupt·←foragents●high·/effort
-·(3s · ↓2 tokens)
-
-
-
-
-
-44
-
-
-
-
-
- Write(hello.py)· Working… (4s · ↓ 4 tokens)❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·esctointerrupt·←foragents●high·/effort
-●  ⎿  Wrote1linetohello.py     1 print("Hello from Claude Code")· Working… (4s · ↓ 4 tokens)❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·esctointerrupt·←foragents●high·/effort
-✢Working…54 tokens)
-
-
-
-
-
-Working…80
-
-
-
-
-
-*Working…9
-
-
-
-
-
-✶7
-
-
-
-
-
-✻100 tokens)
-
-
-
-
-
-Working…2
-
-
-
-
-
-✽Working…4
-
-
-
-
-
-Working…55
-
-
-
-
-
-Working…7
-
-
-
-
-
-✻Working…9
-
-
-
-
-
-11
-
-
-
-
-
-
-✶Working…2
-*4
-
-
-
-
-
-✢Working…
-
-
-
-
-
-·Working…
-
-
-
-
-
-Working…6
-
-
-
-
-
-Working…
-
-
-
-
-
-✢Working…
-
-
-
-
-
-*Working…
-
-
-
-
-
-✶
-
-
-
-
-
-✻Working…
-
-
-
-
-
-✽Working…
-
-
-
-
-
-Working…7
-
-
-
-
-
-Working…
-
-
-
-
-
-✻W
-
-
-
-
-
-✶
-
-
-
-
-
-*
-
-
-
-
-
- Bash(python3 hello.py)  ⎿  Running…* Working… (7s · ↓114 tokens)────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·esctointerrupt
-✢Working…21
-
-
-
-
-
-●Hello fromClaudeCode
-
-
-
-
-
-
-
-Working…46
-
-
-
-
-
-·Working…65
-
-
-
-
-
-Working…880
-
-
-
-
-
-Working…7
-
-
-
-
-
-✢Working…8
-
-
-
-
-
-Working…90
-
-
-
-
-
-*2
-
-
-
-
-
-✶4
-
-
-
-
-
-✻Working…5
-
-
-
-
-
-✽Working…7
-
-
-
-
-
-Working…8
-
-
-
-
-
-Working…9200
-
-
-
-
-
-Working…2
-
-
-
-
-
-✻Working…3
-
-
-
-
-
-Working…
-
-
-
-
-
-✶
-
-
-
-
-
-*
-
-
-
-
-
-✢Working…
-
-
-
-
-
-·Working…
-
-
-
-
-
-Working…
-
-
-
-
-
-Working…10s · ↓ 203 tokens)
-
-
-
-
-
-Working…
-
-
-
-
-
-5
-
-
-
-
-
-●Created /tmp/cmp/ref/work/hello.py:  print("Hello from Claude Code")  Running python3 hello.py outputs:
-HellofromClaudeCode
-
-·Working…(10s·↓205tokens)
-
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)·esctointerrupt
-Working…
-
-
-
-
-
-✻Churned for 10s· done 9:48 PM❯ 
-(B/ ❯ /add-dir                    Add a new working directory
- /autocompactSethowfullthecontextgetsbeforeauto-summarizing
- /backgroundSendthissessiontothebackgroundandfreetheterminal
- /branchCreateabranchofthecurrentconversationatthispoint
- /btwAskaquicksidequestionwithoutinterruptingthemainconversation
- /bugReportabugorshareyourconversation
- /cdMovethissessiontoanewworkingdirectory
- /clearStartanewsessionwithemptycontext;previoussessionstaysondisk(resumablewith
-/resume)
- /colorSetthepromptbarcolorforthissession
- /compactFreeupcontextbysummarizingtheconversationsofar
- /configOpensettings
- /contextVisualizecurrentcontextusageasacoloredgrid
- /copyCopyClaude'slastresponsetoclipboard(or/copyNfortheNth-latest)
- /design-loginAuthorizedesign-systemaccessfor/design-syncwithyourclaude.aiaccount
- /diffTogglethediffpanelshowinguncommittedchanges
- /effortSeteffortlevelformodelusage
- /exitExittheCLI
- /exportExportthecurrentconversationtoafileorclipboard
- /fastTogglefastmode(Opus5.5)
-/exit exit   Exit th CLIcontext    Visualize current context usage as acolred grid
-[>4m[<u(B78
-Resume this session with:
-claude --dangerously-skip-permissions --model claude-opus-5-5 --effort high --resume d64fc6ab-0f3a-4742-9c64-b3b768e83a7f

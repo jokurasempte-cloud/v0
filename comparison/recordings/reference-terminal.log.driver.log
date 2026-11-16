@@ -1,8 +1,0 @@
-[driver +0.0s] mode=pty prompt="Create a file named hello.py that prints 'Hello from Claude Code', then run it with python3 and tell me the output."
-[driver +2.0s] dialog: custom API key -> Yes
-[driver +3.6s] dialog: bypass permissions -> Yes, I accept
-[driver +7.7s] startup settled, sending prompt
-[driver +12.9s] hello.py exists=true
-[driver +29.2s] turn settled, lingering 25s for post-turn background calls
-[driver +54.2s] sending /exit
-[driver +55.1s] claude exited with 0

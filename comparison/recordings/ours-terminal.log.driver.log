@@ -1,7 +1,0 @@
-[driver +0.0s] mode=ws prompt="Create a file named hello.py that prints 'Hello from Claude Code', then run it with python3 and tell me the output."
-[driver +2.0s] dialog: bypass permissions -> Yes, I accept
-[driver +6.2s] startup settled, sending prompt
-[driver +7.6s] hello.py exists=true
-[driver +22.6s] turn settled, lingering 25s for post-turn background calls
-[driver +47.6s] sending /exit
-[driver +48.5s] claude exited with 0

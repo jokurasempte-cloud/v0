@@ -1,656 +1,0 @@
-
-Booping…29
-
-
-
-
-
-
-◎ /goal active (9s)
-✻Booping…37
-
-
-
-
-
-
-Booping…42◎ /goal active (9s)
-✶3
-
-
-
-
-
-
-◎ /goal active (10s)
-*10s · ↓ 145 tokens)
-
-
-
-
-
-
-✢Booping…6
-
-
-
-
-
-
-◎ /goal active (10s)
-Booping…8
-
-
-
-
-
-
-·Booping…50
-
-
-
-
-
-
-◎ /goal active (10s)
-Booping…1
-
-
-
-
-
-
-Booping…3
-
-
-
-
-
-
-◎ /goal active (10s)
-✢Booping…5
-
-
-
-
-
-
-Booping…7
-
-
-
-
-
-
-◎ /goal active (10s)
-*
-
-
-
-
-
-
-✶1
-
-
-
-
-
-
-◎ /goal active (11s)
-✻Booping…
-
-
-
-
-
-
-✽Booping…◎ /goal active (11s)
-Booping…
-
-
-
-
-
-
-◎ /goal active (11s)
-Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (11s)
-✻Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (11s)
-✶
-
-
-
-
-
-
-2
-*2
-
-
-
-
-
-
-◎ /goal active (12s)
-✢Booping…
-
-
-
-
-
-
-·Booping…
-
-
-
-
-
-
-◎ /goal active (12s)
-Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (12s)
-Booping…
-
-
-
-
-
-
-✢Booping…◎ /goal active (12s)
-Booping…
-
-
-
-
-
-
-◎ /goal active (12s)
-*
-
-
-
-
-
-
-✶3
-
-
-
-
-
-
-◎ /goal active (13s)
-✻Booping…
-
-
-
-
-
-
-✽Booping…
-
-
-
-
-
-
-◎ /goal active (13s)
-Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (13s)
-Booping…
-
-
-
-
-
-
-✻Booping…
-
-
-
-
-
-
-◎ /goal active (13s)
-✶Booping…
-
-
-
-
-
-
-◎ /goal active (13s)
-4
-*4
-
-
-
-
-
-
-✢Booping…◎ /goal active (14s)
-·Booping…
-
-
-
-
-
-
-◎ /goal active (14s)
-Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (14s)
-Booping…
-
-
-
-
-
-
-✢Booping…
-
-
-
-
-
-
-◎ /goal active (14s)
-*Booping…
-
-
-
-
-
-
-5
-
-
-
-
-
-
-5
-◎ /goal active (15s)
-✶
-
-
-
-
-
-
-✻Booping…
-
-
-
-
-
-
-◎ /goal active (15s)
-✽Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (15s)
-Booping…
-
-
-
-
-
-
-Booping…◎ /goal active (15s)
-✻Booping…
-
-
-
-
-
-
-◎ /goal active (15s)
-✶Booping…
-
-
-
-
-
-
-*6
-
-
-
-
-
-
-◎ /goal active (16s)
-✢Booping…
-
-
-
-
-
-
-◎ /goal active (16s)
-·Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (16s)
-Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (16s)
-✢Booping…
-
-
-
-
-
-
-*Booping…
-
-
-
-
-
-
-◎ /goal active (16s)
-7
-✶7
-
-
-
-
-
-
-◎ /goal active (17s)
-✻Booping…
-
-
-
-
-
-
-◎ /goal active (17s)
-✽Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (17s)
-Booping…
-
-
-
-
-
-
-Booping…
-
-
-
-
-
-
-◎ /goal active (17s)
-✔ Goal achieved (17s · 1turn246tokens) (ctrl+o to expand)✻Worked for 17s · done 3:50 PM────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────❯  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)
-(B/ ❯ /add-dir                    Add a new working directory
- /autocompactSethowfullthecontextgetsbeforeauto-summarizing
- /backgroundSendthissessiontothebackgroundandfreetheterminal
- /branchCreateabranchofthecurrentconversationatthispoint
- /btwAskaquicksidequestionwithoutinterruptingthemainconversation
- /bugReportabugorshareyourconversation
- /cdMovethissessiontoanewworkingdirectory
- /clearStartanewsessionwithemptycontext;previoussessionstaysondisk(resumablewith
-/resume)
- /colorSetthepromptbarcolorforthissession
- /compactFreeupcontextbysummarizingtheconversationsofar
- /configOpensettings
- /contextVisualizecurrentcontextusageasacoloredgrid
- /copyCopyClaude'slastresponsetoclipboard(or/copyNfortheNth-latest)
- /design-loginAuthorizedesign-systemaccessfor/design-syncwithyourclaude.aiaccount
- /diffTogglethediffpanelshowinguncommittedchanges
- /effortSeteffortlevelformodelusage
- /exitExittheCLI
- /exportExportthecurrentconversationtoafileorclipboard
- /fastTogglefastmode(Opus5.5)
- ▐▛███▛█ClaudeCodev2.1.318
-▝▜██████▀Opus5.5withhigheffort·APIUsageBilling
- ▝▝▝▝/tmp/cmp/ours-slash2/work
-
-
-❯ Create a file named notes.txt containing the text scan test, nothing else.                                            
-
-●Write(notes.txt)
- ⎿ Wrote1linetonotes.txt
- 1scantest
-
-●Creatednotes.txtwiththetextscantest.
-
-✻Brewedfor15s·done3:49PM
-
-❯ /goal the file goal.txt exists and contains the word done                                                             
- ⎿Goalset:thefilegoal.txtexistsandcontainstheworddone
-
-●Goalacknowledged:goal.txtshouldexistandcontain"done".Creatingitnow.
-
-●Write(goal.txt)
- ⎿ Wrote1linetogoal.txt
- 1done
-
-●goal.txtnowexistsat/tmp/cmp/ours-slash2/work/goal.txtcontainingdone.
-
-✔Goalachieved (17s·1turn·246tokens)(ctrl+otoexpand)
-
-✻Workedfor17s·done3:50PM
-
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-❯ /forkwrit 
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)
-ethe 
-
-
-wor 
-
-
-d 
-
-
-  
-
-
-fo 
-
-
-rk 
-
-
-e 
-
-
-d 
-
-
-  
-
-
-i 
-
-
-n 
-
-
-t 
-
-
-o 
-
-
- a 
-
-
-  
-
-
-f 
-
-
-i 
-
-
-l 
-
-
-e 
-
-
- n 
-
-
-a 
-
-
-m 
-
-
-e 
-
-
-d 
-
-
-f 
-
-
-o 
-
-
-r 
-
-
-k 
-
-
-. 
-
-
-tx 
-
-
-t 
-
-
-❯ /fork write the word forked into a file named fork.txt                                                                Forking…   ⎿  session running · notes.txt ⑂ write the word forked into a file named fork.txt · bc82dcad
-
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-❯  
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-⏵⏵bypasspermissionson (shift+tabtocycle)●high·/effort
-

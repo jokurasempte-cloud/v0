@@ -1,8 +1,0 @@
-[driver +0.0s] mode=ws prompt="Use the Agent tool with a general-purpose subagent to run sleep 40 and then list the files here. After it reports, use EnterPlanMode, plan writing plan.txt containing planned, call ExitPlanMode, and after approval write plan.txt."
-[driver +2.0s] dialog: bypass permissions -> Yes, I accept
-[driver +6.1s] startup settled, sending prompt
-[driver +137.4s] menu: Enter
-[driver +147.2s] plan.txt exists=true
-[driver +157.7s] turn settled, lingering 25s for post-turn background calls
-[driver +182.7s] sending /exit
-[driver +183.6s] claude exited with 0

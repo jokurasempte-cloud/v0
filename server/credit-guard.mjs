@@ -1,39 +1,32 @@
 #!/usr/bin/env node
-// Watches how many v0 credits the active v0 chat has used and stops the Claude Code <-> v0
-// conversation before it reaches the limit. Runs on its own (index.mjs spawns it), v0 does not poll.
+// Watches how many credits the active v0 chat has spent and, at V0_CREDIT_STOP_AT ($4.20), stops
+// v0's Bash tool: it writes .credit-guard/stop.json, kills the Bash commands that are running at
+// that moment and server/bash-hook.sh then blocks every new one (git/cd excepted) and prints
+// server/stop-message.txt in its output.
 //
-//   node server/credit-guard.mjs              run the watcher (one instance; a second one exits)
-//   node server/credit-guard.mjs --finalize   after a stop: push the chat history + MUSTREAD.md to main
-//   node server/credit-guard.mjs --status     print the last check
-//   node server/credit-guard.mjs --reset      clear a stop and never stop that chat again
+//   node server/credit-guard.mjs            run the watcher (index.mjs spawns it; a second one exits)
+//   node server/credit-guard.mjs --status   print the last check
+//   node server/credit-guard.mjs --reset    lift the stop and never stop that chat again
 //
-// Every V0_CREDIT_POLL_SECONDS (15) it reads GET /v1/reports/usage of the v0 Platform API with the
-// key saved from the preview UI (.bridge/v0-api-key, see v0-key.mjs) or V0_API_KEY, takes the chat
-// that produced the newest usage event (or V0_CHAT_ID) and sums that chat's cost, so every new v0
-// chat starts at 0. At V0_CREDIT_STOP_AT (V0_CREDIT_LIMIT - 1.2 = $3.80) it ends the listen session
-// and answers every Claude Code request with a stop notice, so Claude Code halts at its next model
-// call, after the running tool has finished. v0 then writes MUSTREAD.md and runs --finalize.
-// Spent amounts are only kept in memory and in the local, gitignored status file for the preview
-// panel: they never go into a commit, a stop notice or a log line.
-import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+// Every V0_CREDIT_POLL_SECONDS (15) it reads GET /v1/reports/usage with the key from the preview
+// screen (or V0_API_KEY), picks the chat with the newest usage event (or V0_CHAT_ID) and sums that
+// chat's cost, so every new v0 chat starts at 0 and lifts an earlier stop on its own.
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { BRIDGE_DIR, ensureBridgeDirs, listPending, stopListening, writeReply } from './bridge.mjs'
-import { currentKey, keyInfo, keyVersion, V0_API_URL } from './v0-key.mjs'
+import { currentKey, ensureStateDir, keyInfo, keyVersion, PROJECT_DIR, STATE_DIR, V0_API_URL } from './v0-key.mjs'
 
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const HISTORY_SCRIPT = fileURLToPath(new URL('./history-sync.mjs', import.meta.url))
-export const MUSTREAD_FILE = path.join(PROJECT_DIR, 'MUSTREAD.md')
-export const CREDIT_STOP_FILE = path.join(BRIDGE_DIR, 'credit-stop.json')
-export const CREDIT_STATUS_FILE = path.join(BRIDGE_DIR, 'credit-status.json')
-const LOCK_FILE = path.join(BRIDGE_DIR, 'credit-guard.pid')
-const DISMISSED_FILE = path.join(BRIDGE_DIR, 'credit-dismissed.json')
+export const STOP_FILE = path.join(STATE_DIR, 'stop.json')
+export const STATUS_FILE = path.join(STATE_DIR, 'status.json')
+const LOCK_FILE = path.join(STATE_DIR, 'watcher.pid')
+const DISMISSED_FILE = path.join(STATE_DIR, 'dismissed.json')
+const HOOK_SCRIPT = path.join(PROJECT_DIR, 'server', 'bash-hook.sh')
+const HOOK_NAME = 'v0-credit-guard.sh'
 
-const LIMIT = Number(process.env.V0_CREDIT_LIMIT || 5)
-const STOP_AT = Number(process.env.V0_CREDIT_STOP_AT || LIMIT - 1.2)
+export const STOP_AT = Number(process.env.V0_CREDIT_STOP_AT || 4.2)
 export const POLL_SECONDS = Number(process.env.V0_CREDIT_POLL_SECONDS || 15)
-const POLL_MS = POLL_SECONDS * 1000
 const MAX_PAGES = 30
 const DAY_MS = 86_400_000
 
@@ -46,43 +39,86 @@ function readJson(file) {
 }
 
 function writeJson(file, value) {
-  ensureBridgeDirs()
+  ensureStateDir()
   writeFileSync(`${file}.tmp`, JSON.stringify(value, null, 2))
   renameSync(`${file}.tmp`, file)
 }
 
-/** The active stop (`{ chatId, at }`) or null. */
-export function readCreditStop() {
-  return readJson(CREDIT_STOP_FILE)
+export const readStop = () => readJson(STOP_FILE)
+export const readStatus = () => readJson(STATUS_FILE)
+
+// Loader lines for every login bash. ~/.bashrc.d is sourced by ~/.bashrc; /etc/profile.d by
+// /etc/profile (written with sudo when available). bash-hook.sh runs only once per shell.
+export function installHook() {
+  const loader = `# v0 kredi koruması (server/credit-guard.mjs kurar)\n[ -f "${HOOK_SCRIPT}" ] && . "${HOOK_SCRIPT}"\n`
+  const userDir = path.join(os.homedir(), '.bashrc.d')
+  try {
+    mkdirSync(userDir, { recursive: true })
+    writeFileSync(path.join(userDir, HOOK_NAME), loader)
+  } catch (error) {
+    console.log(`[credit-guard] ~/.bashrc.d hook failed: ${error.message}`)
+  }
+  const systemFile = `/etc/profile.d/${HOOK_NAME}`
+  if (readFileSafe(systemFile) !== loader) {
+    spawnSync('sudo', ['-n', 'tee', systemFile], { input: loader, stdio: ['pipe', 'ignore', 'ignore'], timeout: 5000 })
+  }
 }
 
-/** Last check written by the watcher (shared with index.mjs for the UI). */
-export function readCreditStatus() {
-  return readJson(CREDIT_STATUS_FILE)
+function readFileSafe(file) {
+  try {
+    return readFileSync(file, 'utf8')
+  } catch {
+    return null
+  }
 }
 
-/** What Claude Code shows the user when the conversation was stopped. */
-export function creditStopMessage() {
-  return [
-    'v0 kredi sınırına gelindi; konuşma güvenli bir noktada durduruldu.',
-    'Bu sohbette yapılanlar ve yarım kalan işler MUSTREAD.md dosyasına yazılıp GitHub\'a (main) kaydediliyor.',
-    '',
-    'Devam etmek için yeni bir v0 sohbeti aç ve "MUSTREAD.md dosyasını oku, kaldığın yerden devam et" yaz.',
-    'Yeni sohbet ilk krediyi harcadığında bu durdurma kendiliğinden kalkar.',
-  ].join('\n')
+function processTable() {
+  const table = new Map()
+  for (const entry of readdirSync('/proc')) {
+    if (!/^\d+$/.test(entry)) continue
+    try {
+      const stat = readFileSync(`/proc/${entry}/stat`, 'utf8')
+      const ppid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1])
+      const argv = readFileSync(`/proc/${entry}/cmdline`, 'utf8').split('\0').filter(Boolean)
+      table.set(Number(entry), { ppid, argv })
+    } catch {}
+  }
+  return table
 }
 
-/** What v0 has to do once it sees the stop (printed by bridge-cli wait/listen, exit 4). */
-export const STOP_STEPS = [
-  'CREDIT_STOP: v0 kredi eşiği aşıldı. Claude Code\'a cevap vermeyi ve yeni işe başlamayı bırak.',
-  '1. Elindeki küçük adımı bitir (yarım dosya bırakma), yaptığın değişiklikleri commit et.',
-  '2. MUSTREAD.md\'yi baştan yaz: sadece bu v0 sohbetinin çalışma günlüğü. "Yapılanlar" ve iş yarım kaldıysa',
-  '   "Yapılacaklar" (sıradaki adım, açık sorunlar, dosyalar). Proje bittiyse "Yapılacaklar" yazma. Kredi tutarı yazma.',
-  '3. node server/credit-guard.mjs --finalize   (Bash networkProviders ["github"]): sohbet geçmişi + MUSTREAD.md -> main.',
-  '4. Kullanıcıya yeni bir v0 sohbeti açıp "MUSTREAD.md dosyasını oku, kaldığın yerden devam et" demesini söyle.',
-].join('\n')
+// Kills the Bash tool commands running at the moment of the stop: `bash -lc` children of the v0
+// workspace runtime. Skips this server's own ancestry and any tree running git (no index.lock left).
+function cutRunningCommands() {
+  const table = processTable()
+  const ancestors = new Set()
+  for (let pid = process.pid; pid > 1 && !ancestors.has(pid); pid = table.get(pid)?.ppid ?? 0) ancestors.add(pid)
+  const children = new Map()
+  for (const [pid, { ppid }] of table) children.set(ppid, [...(children.get(ppid) || []), pid])
+  const tree = (root) => [root, ...(children.get(root) || []).flatMap(tree)]
 
-const apiKey = currentKey
+  const runtimes = [...table].filter(([, p]) => p.argv.some((arg) => arg.endsWith('runtime.cjs')) && p.argv.includes('serve'))
+  const victims = []
+  for (const [runtimePid] of runtimes) {
+    for (const pid of children.get(runtimePid) || []) {
+      const argv = table.get(pid)?.argv || []
+      if (path.basename(argv[0] || '') !== 'bash' || !argv.some((arg) => /^-\w*c\w*$/.test(arg))) continue
+      const members = tree(pid)
+      if (members.some((member) => ancestors.has(member))) continue
+      if (members.some((member) => (table.get(member)?.argv || []).some((arg) => path.basename(arg) === 'git'))) continue
+      victims.push(...members.reverse())
+    }
+  }
+  const signalAll = (signal) => {
+    for (const pid of victims) {
+      try {
+        process.kill(pid, signal)
+      } catch {}
+    }
+  }
+  signalAll('SIGTERM')
+  if (victims.length) setTimeout(() => signalAll('SIGKILL'), 2000).unref()
+  return victims.length
+}
 
 async function usageEvents(params, { allPages }) {
   const events = []
@@ -90,10 +126,10 @@ async function usageEvents(params, { allPages }) {
   for (let page = 0; page < MAX_PAGES; page++) {
     const query = new URLSearchParams(cursor ? { cursor } : params)
     const response = await fetch(`${V0_API_URL}/reports/usage?${query}`, {
-      headers: { authorization: `Bearer ${apiKey()}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${currentKey()}`, 'content-type': 'application/json' },
       signal: AbortSignal.timeout(20_000),
     })
-    if (!response.ok) throw new Error(`usage API ${response.status}: ${(await response.text()).slice(0, 200)}`)
+    if (!response.ok) throw new Error(`v0 usage API ${response.status}: ${(await response.text()).slice(0, 200)}`)
     const body = await response.json()
     events.push(...(body.data || []))
     cursor = body.pagination?.nextCursor
@@ -109,10 +145,7 @@ function eventCost(event) {
 
 async function activeChatId() {
   if (process.env.V0_CHAT_ID) return process.env.V0_CHAT_ID
-  const recent = await usageEvents(
-    { startDate: new Date(Date.now() - DAY_MS).toISOString(), limit: '20' },
-    { allPages: false },
-  )
+  const recent = await usageEvents({ startDate: new Date(Date.now() - DAY_MS).toISOString(), limit: '20' }, { allPages: false })
   const newest = recent
     .filter((event) => event.chatId)
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]
@@ -127,61 +160,46 @@ async function chatTotal(chatId) {
   return events.reduce((sum, event) => sum + eventCost(event), 0)
 }
 
-function answerPendingWithStop() {
-  const text = creditStopMessage()
-  for (const id of listPending()) writeReply(id, [{ type: 'text', text }])
-}
-
-// With GITHUB_HISTORY_TOKEN the history can be pushed right away; otherwise --finalize (run by v0
-// with GitHub access) pushes it.
-function pushHistoryInBackground() {
-  spawn(process.execPath, [HISTORY_SCRIPT, '--now', '--if-token'], { detached: true, stdio: 'ignore' }).unref()
-}
-
 let lastStatus = {}
 
 function setStatus(update) {
   lastStatus = {
     ...lastStatus,
     ...update,
-    limit: LIMIT,
     stopAt: STOP_AT,
     pollSeconds: POLL_SECONDS,
-    keySource: keyInfo().source,
+    stopped: !!readStop(),
     checkedAt: new Date().toISOString(),
   }
-  writeJson(CREDIT_STATUS_FILE, lastStatus)
+  writeJson(STATUS_FILE, lastStatus)
+}
+
+export function triggerStop(chatId) {
+  writeJson(STOP_FILE, { chatId, at: new Date().toISOString() })
+  installHook()
+  const cut = cutRunningCommands()
+  console.log(`[credit-guard] chat ${chatId} reached $${STOP_AT}: Bash blocked, ${cut} running process(es) cut`)
 }
 
 async function check() {
-  if (!apiKey()) {
-    setStatus({
-      enabled: false,
-      error: 'v0 API anahtarı yok; kredi takibi kapalı. Önizlemedeki Kredi panelinden ekle.',
-      chatId: null,
-      total: null,
-      stopped: !!readCreditStop(),
-    })
+  if (!currentKey()) {
+    setStatus({ enabled: false, error: null, chatId: null, total: null })
     return
   }
   const chatId = await activeChatId()
   if (!chatId) {
-    setStatus({ enabled: true, error: 'Son 24 saatte kullanım bulunamadı.', chatId: null, total: null })
+    setStatus({ enabled: true, error: 'Son 24 saatte v0 kullanımı bulunamadı.', chatId: null, total: null })
     return
   }
   const total = await chatTotal(chatId)
-  const stop = readCreditStop()
+  const stop = readStop()
   if (stop && stop.chatId !== chatId && total < STOP_AT) {
-    rmSync(CREDIT_STOP_FILE, { force: true })
+    rmSync(STOP_FILE, { force: true })
     console.log(`[credit-guard] new v0 chat ${chatId}: stop lifted`)
   } else if (!stop && total >= STOP_AT && readJson(DISMISSED_FILE)?.chatId !== chatId) {
-    writeJson(CREDIT_STOP_FILE, { chatId, at: new Date().toISOString() })
-    stopListening()
-    answerPendingWithStop()
-    pushHistoryInBackground()
-    console.log(`[credit-guard] chat ${chatId} reached the stop threshold: conversation stopped`)
+    triggerStop(chatId)
   }
-  setStatus({ enabled: true, error: null, chatId, total, stopped: !!readCreditStop() })
+  setStatus({ enabled: true, error: null, chatId, total })
 }
 
 function acquireLock() {
@@ -207,13 +225,12 @@ async function run() {
   }
   process.once('SIGINT', release)
   process.once('SIGTERM', release)
-  console.log(`[credit-guard] watching v0 credits: stop threshold $${STOP_AT} of $${LIMIT}, every ${POLL_SECONDS}s`)
+  installHook()
+  console.log(`[credit-guard] watching v0 credits: Bash stops at $${STOP_AT}, every ${POLL_SECONDS}s`)
 
-  // A key saved from the preview UI cuts the current wait short so the new key is checked at once.
   let wake = null
   let seenKeyVersion = keyVersion()
   setInterval(() => {
-    if (readCreditStop()) answerPendingWithStop()
     const version = keyVersion()
     if (version !== seenKeyVersion) {
       seenKeyVersion = version
@@ -229,7 +246,7 @@ async function run() {
       console.log(`[credit-guard] check failed: ${error.message}`)
     }
     await new Promise((resolve) => {
-      const timer = setTimeout(resolve, POLL_MS)
+      const timer = setTimeout(resolve, POLL_SECONDS * 1000)
       wake = () => {
         clearTimeout(timer)
         resolve()
@@ -239,39 +256,18 @@ async function run() {
   }
 }
 
-function sh(cmd, args) {
-  const result = spawnSync(cmd, args, { cwd: PROJECT_DIR, stdio: 'inherit', timeout: 180_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
-  return result.status === 0
-}
-
-// Pushes the Claude Code chat history (history/claude-code/) and MUSTREAD.md to main. Only the
-// MUSTREAD.md path is committed here; v0 commits its own work before.
-function finalize() {
-  if (!existsSync(MUSTREAD_FILE)) {
-    console.error('MUSTREAD.md yok: önce bu v0 sohbetinin çalışma günlüğünü yaz, sonra tekrar çalıştır.')
-    process.exit(1)
-  }
-  const historyPushed = sh(process.execPath, [HISTORY_SCRIPT, '--now'])
-  sh('git', ['add', '--', 'MUSTREAD.md'])
-  const changed = spawnSync('git', ['diff', '--cached', '--quiet', '--', 'MUSTREAD.md'], { cwd: PROJECT_DIR }).status !== 0
-  if (changed) sh('git', ['commit', '-q', '-m', 'MUSTREAD: work log at credit stop', '--', 'MUSTREAD.md'])
-  const pushed = sh('git', ['pull', '--rebase', '--autostash', '-q', 'origin', 'main']) && sh('git', ['push', '-q', 'origin', 'HEAD:main'])
-  console.log(`history: ${historyPushed ? 'pushed' : 'FAILED (see ~/.claude-router/history-sync/sync.log)'}`)
-  console.log(`MUSTREAD.md: ${pushed ? 'pushed to main' : 'push FAILED'}`)
-  process.exit(historyPushed && pushed ? 0 : 1)
-}
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--status')) {
-    console.log(JSON.stringify({ ...readCreditStatus(), stop: readCreditStop() }, null, 2))
-  } else if (process.argv.includes('--finalize')) {
-    finalize()
+    console.log(JSON.stringify({ ...readStatus(), key: keyInfo(), stop: readStop() }, null, 2))
   } else if (process.argv.includes('--reset')) {
-    const stop = readCreditStop()
+    const stop = readStop()
     if (stop) writeJson(DISMISSED_FILE, { chatId: stop.chatId })
-    rmSync(CREDIT_STOP_FILE, { force: true })
-    console.log(stop ? `Credit stop cleared; chat ${stop.chatId} will not be stopped again.` : 'No active credit stop.')
-  } else {
+    rmSync(STOP_FILE, { force: true })
+    console.log(stop ? `Stop lifted; chat ${stop.chatId} will not be stopped again.` : 'No active stop.')
+  } else if (existsSync(HOOK_SCRIPT)) {
     run()
+  } else {
+    console.error(`${HOOK_SCRIPT} missing`)
+    process.exit(1)
   }
 }
