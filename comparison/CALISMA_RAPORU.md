@@ -917,3 +917,9 @@ Not: Bu bölüm günlüğe sonradan, ilgili commit'lerden (`f021fb5`, `3719ea1`,
 - `pnpm add @anthropic-ai/claude-code@2.1.322` (npm `latest` = `next` = 2.1.322, `stable` = 2.1.311). pnpm, yeni yayımlanan sürümü kurabilmek için `pnpm-workspace.yaml` `minimumReleaseAgeExclude` listesine 2.1.322 paketlerini (ana paket + 8 platform paketi) kendisi ekledi; temiz kurulumda gerektiği için bırakıldı.
 - `node scripts/verify-setup.mjs`: 19 OK / 1 UYARI (yalnızca sürüm değişikliği) / 0 HATA. 29 binary işaretinin hepsi mevcut, CLI bayrakları ve `daemon stop --any` duruyor, 337 kayıtlı isteğin router sınıfı aynı; canlı testte diyalogsuz açılış, "bypass permissions on", Bash'in izinsiz çalışması, yanıtın terminale gelmesi ve `/exit` 0 tamam. Kod değişikliği gerekmedi.
 - Referans yenilendi (`--update-baseline`, Claude Code 2.1.322). Stok karşılaştırma kayıtları eski sürümlerden; davranış farkı şüphesi olursa bölüm 10 senaryoları 2.1.322 ile yeniden koşulmalı.
+
+## Oturum 21 (16.11.2026): Claude Code 2.1.322 -> 2.1.325
+
+- `pnpm add @anthropic-ai/claude-code@2.1.325` (npm `latest` = `next` = 2.1.325, `stable` = 2.1.311). Sürüm üç günlük olduğu için pnpm `minimumReleaseAgeExclude` listesine yeni kayıt eklemedi; listedeki 2.1.322 kayıtları artık kullanılmıyor, zararsız olduğu için bırakıldı.
+- `node scripts/verify-setup.mjs`: 20 OK / 1 UYARI (yalnızca sürüm değişikliği) / 0 HATA. 29 binary işaretinin hepsi mevcut, CLI bayrakları ve `daemon stop --any` duruyor, 337 kayıtlı isteğin router sınıfı aynı; canlı testte diyalogsuz açılış, "bypass permissions on", varsayılan `--model claude-fable-5-2 --effort high`, Bash'in izinsiz çalışması, yanıtın terminale gelmesi ve `/exit` 0 tamam. Kod değişikliği gerekmedi.
+- Referans yenilendi (`--update-baseline`, Claude Code 2.1.325). Stok karşılaştırma kayıtları eski sürümlerden; davranış farkı şüphesi olursa bölüm 10 senaryoları 2.1.325 ile yeniden koşulmalı.
