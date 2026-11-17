@@ -20,15 +20,7 @@ HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
      "PROJE BİTTİ" yaz.
    - Bir sonraki sohbetin işine yarayacak notlar.
 
-3. Tüm dosyaları ve MUSTREAD.md'yi GitHub'a kaydet. SADECE main dalı var:
-   yeni dal OLUŞTURMA, başka dala geçme. Komutları sade çalıştır
-   (commit mesajında ; && || kullanma, push için networkProviders ["github"]):
-     git add -A
-     git commit -m "MUSTREAD: kredi sinirinda calisma kaydi"
-     git push origin HEAD:main
-   Push reddedilirse: git pull --rebase origin main, sonra tekrar push.
-
-4. Kullanıcıya şunu söyle: "Kredi sınırına gelindi. Her şey MUSTREAD.md'ye
-   yazıldı ve GitHub main dalına kaydedildi. Yeni bir v0 sohbeti açıp
-   'MUSTREAD.md dosyasını oku, kaldığın yerden devam et' yaz."
+3. Kullanıcıya şunu söyle: "Kredi sınırına gelindi. Her şey MUSTREAD.md'ye
+   yazıldı. Yeni bir v0 sohbeti açıp 'MUSTREAD.md dosyasını oku, kaldığın
+   yerden devam et' yaz."
 ===============================================================
