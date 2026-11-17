@@ -2,6 +2,7 @@
 .env*
 .vercel
 npm-debug.log*
+pnpm-lock.yaml
 
 # kredi korumasının yerel durumu: API anahtarı, harcama, durdurma bayrağı
 /.credit-guard
