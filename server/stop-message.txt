@@ -1,6 +1,6 @@
 =================== v0 KREDİ SINIRI: $4.20 ===================
 Bu v0 sohbeti kredi sınırına ulaştı. Bash komutları artık engelleniyor
-ve kesiliyor. Sadece git komutları (git add / commit / push) çalışır.
+ve kesiliyor.
 
 HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
 
