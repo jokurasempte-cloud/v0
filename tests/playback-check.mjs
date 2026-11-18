@@ -23,8 +23,19 @@ const server = createServer((req, res) => {
     res.statusCode = 404
     return res.end()
   }
+  const size = statSync(file).size
   res.setHeader('content-type', types[name.split('.').pop()] || 'application/octet-stream')
-  res.setHeader('content-length', statSync(file).size)
+  res.setHeader('accept-ranges', 'bytes')
+  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '')
+  if (range) {
+    const start = range[1] ? +range[1] : 0
+    const end = range[2] ? Math.min(+range[2], size - 1) : size - 1
+    res.statusCode = 206
+    res.setHeader('content-range', `bytes ${start}-${end}/${size}`)
+    res.setHeader('content-length', end - start + 1)
+    return createReadStream(file, { start, end }).pipe(res)
+  }
+  res.setHeader('content-length', size)
   createReadStream(file).pipe(res)
 }).listen(0)
 const port = server.address().port
@@ -48,9 +59,14 @@ for (const f of readdirSync(dir).filter((x) => /\.(mp4|m4a)$/.test(x))) {
       const played = v.currentTime
       v.currentTime = Math.max(0, duration / 2)
       await wait('seeked')
+      v.currentTime = Math.max(0, duration - 0.5)
+      await wait('seeked')
+      await v.play()
+      await Promise.race([wait('ended'), new Promise((r) => setTimeout(r, 3000))]).catch(() => {})
+      const endReached = v.ended || duration - v.currentTime < 0.6
       const q = v.getVideoPlaybackQuality?.()
       v.remove()
-      return { ok: true, duration: +duration.toFixed(2), width: v.videoWidth, height: v.videoHeight, played: +played.toFixed(2), decodedFrames: q?.totalVideoFrames }
+      return { ok: endReached, duration: +duration.toFixed(2), endReached, width: v.videoWidth, height: v.videoHeight, played: +played.toFixed(2), decodedFrames: q?.totalVideoFrames }
     } catch (e) {
       return { ok: false, error: e.message }
     }
