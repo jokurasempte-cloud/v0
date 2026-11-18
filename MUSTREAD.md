@@ -1,6 +1,27 @@
 # MUSTREAD — Media Hunter tarayıcı eklentisi
 
-> **PROJE BİTTİ** (2. sohbet). Aşağıdaki "Yarım kalan işler" listesinin 1-6. adımlarının hepsi tamamlandı; ayrıntı "2. sohbette yapılanlar" bölümünde.
+> **PROJE BİTMEDİ.** Temel eklenti bitti (2. sohbet, PR #1). Kullanıcı 3. istek olarak **şifreli imzalı YouTube videolarının indirilmesini** istedi; kredi sınırı yaklaştığı için kod YAZILMADI. Aşağıdaki "YENİ İŞ: YouTube imza çözme" planından başlayın.
+
+## YENİ İŞ: YouTube imza çözme (signatureCipher / n-sig / PO token)
+
+Kullanıcı: "bizim eklentimize de ekle, ileride sorun olursa güncellersin, sadece ben kullanacağım". Yani kişisel kullanım; mağaza uyumu gerekmez.
+
+**Araştırma (orijinal VDH 10.7.1.2, `/tmp/ext/src`, sadece inceleme, kod kopyalanmadı):** VDH Edge sürümü `injected/youtube.js` içinde açık kaynak **YouTube.js** (npm `youtubei.js`, LuanRT, MIT) paketini gömüyor. Oynatıcı `base.js`'i indirip sig/n çözme fonksiyonlarını çıkarıyor, `po_token` ve SABR desteği var. VDH Premium olmadan YouTube indirmesini 2 saatte bire sınırlıyor; bizde sınır OLMAYACAK. npm'deki son sürüm: `youtubei.js@18.3.0` (11/2026).
+
+**Uygulama planı:**
+1. `youtubei.js@18.3.0`'ı `/tmp/ytjs`'e kurun, tarayıcı ESM build'ini (`bundle/browser.js` veya paketteki web build'i; `package.json` `exports` alanına bakın) `extension/vendor/youtubei.js` olarak kopyalayın + `vendor/youtubei.LICENSE` (MIT). Gerekirse `esbuild` ile tek dosya ESM'e paketleyin (build adımını `tools/` altına script olarak ekleyin).
+2. **Evaluator sorunu:** YouTube.js çözme için kendi JS evaluator'ınızı istiyor (hata: "To decipher URLs, you must provide your own JavaScript evaluator. See https://ytjs.dev/guide"). MV3 eklenti sayfalarında `eval`/`new Function` CSP ile yasak. Çözüm: manifest'e `"sandbox": {"pages": ["sandbox/eval.html"]}` ve `content_security_policy.sandbox: "sandbox allow-scripts; script-src 'self' 'unsafe-eval'"`. Offscreen belgesi `sandbox/eval.html`'i iframe olarak açar, `postMessage({id, code})` ile kodu çalıştırıp sonucu döndürür. YouTube.js'te `Platform.shim.eval = (data, env) => sandboxEval(...)` (sürüme göre API adı değişebilir, ytjs.dev guide'daki "evaluator" bölümünü okuyun).
+3. **Nerede çalışacak:** Innertube'u offscreen belgesinde oluşturun (`Innertube.create({ fetch, retrieve_player: true, generate_session_locally: true })`). Eklentinin `<all_urls>` izni olduğu için youtube.com'a CORS'suz fetch yapılabilir. `offscreen/offscreen.js`'e yeni mesaj: `ytResolve {videoId}` → `{title, duration, thumbnail, formats:[{itag, url, mimeType, width, height, bitrate, contentLength, audioTrack}]}` (deciphered URL'lerle).
+4. **Detector bağlantısı:** `background/detector.js` `onYoutube` içinde şu an `f.url` olmayan formatlar atılıyor ve hiç URL yoksa `unsupported: true` işaretleniyor (satır ~356-385). Yeni akış: `signatureCipher`/`cipher` olan ya da hiç URL olmayan durumda `sendToOffscreen({type:'ytResolve', videoId})` çağırın, dönen formatlarla aynı `variants`/`audioTracks` yapısını kurun (`unsupported` kalksın). `ensureRefererRule` deciphered URL'ler için de çağrılmalı.
+5. **PO token / bot kontrolü:** Önce `WEB` istemcisi; 403 gelirse sırayla `MWEB`, `TV`, `WEB_EMBEDDED` istemcilerini deneyin (`yt.getBasicInfo(id, { client })`). Hâlâ 403 ise kullanıcıya "YouTube engelledi, sonra deneyin" (`err_youtube_blocked`, `tools/build-locales.mjs`'e en+tr ekleyin).
+6. **Throttle:** n-sig çözülmezse indirme çok yavaş olur. Chunked indirmede (`offscreen/engine.js` `chunked`, 8MB range) `&range=` parametresi zaten var; deciphered URL'de `n` parametresinin dönüştürüldüğünü doğrulayın.
+7. **Ayar:** `lib/settings.js`'e `youtubeDecipher: true`, options sayfasına "Detection" altında bir kutu ekleyin.
+8. **Test:** `tests/youtube-resolve.mjs`: Node'da YouTube.js ile `aqz-KE-bpKQ` (Big Buck Bunny) çözüp bir formattan 1MB range indirin (sandbox'tan youtube.com'a erişim var, HTTP 200 doğrulandı). Sonra `tests/extension-e2e.mjs`'e isteğe bağlı YouTube vakası (`YT=1` ortam değişkeniyle) ekleyin: sayfayı açın, medya `kind:'youtube'` ve `unsupported` olmamalı, 360p indirip `playback-check` ile doğrulayın.
+9. ZIP'i yeniden üretin (`/vercel/share/artifacts/media-hunter.zip`, 2. sohbetteki python zipfile komutu), `v0/media-hunter-ui` branch'ine commit + push (PR #1 güncellenir), MUSTREAD'i "PROJE BİTTİ" yapın.
+
+## Eski durum (2. sohbet sonunda)
+
+Temel eklenti tamamlandı. Aşağıdaki "Yarım kalan işler" listesinin 1-6. adımlarının hepsi bitti; ayrıntı "2. sohbette yapılanlar" bölümünde. 2. sohbette ayrıca kullanıcıya orijinalle karşılaştırma verildi. Eksik olarak belirtilenler: siteye özel destek (Vimeo, Facebook, Bilibili, VK, Kick, Twitcasting, iq.com, Canva; sadece YouTube var), YouTube şifreli imza (yukarıdaki yeni iş), MKV/MP3, WebM video+ses birleştirme. Kullanıcı şimdilik sadece YouTube imza çözmeyi istedi.
 
 ## 2. sohbette yapılanlar
 
