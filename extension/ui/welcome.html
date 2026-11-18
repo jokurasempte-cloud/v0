@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="appName">Media Hunter</title>
+    <link rel="stylesheet" href="common.css" />
+    <style>
+      .page { max-width: 680px; }
+      .hero { display: flex; align-items: center; gap: 16px; }
+      .hero img { width: 64px; height: 64px; }
+      ul.features { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="hero">
+        <img src="../icons/icon-128.png" alt="" />
+        <div>
+          <h1 data-i18n="welcome_title"></h1>
+          <p class="muted" data-i18n="appDesc"></p>
+        </div>
+      </div>
+      <section class="section">
+        <h2 data-i18n="welcome_features"></h2>
+        <ul class="features">
+          <li data-i18n="welcome_f1"></li>
+          <li data-i18n="welcome_f2"></li>
+          <li data-i18n="welcome_f3"></li>
+          <li data-i18n="welcome_f4"></li>
+          <li data-i18n="welcome_f5"></li>
+        </ul>
+      </section>
+      <section class="notice col">
+        <h2 data-i18n="tos_title"></h2>
+        <p data-i18n="tos_text"></p>
+        <label class="row"><input type="checkbox" id="history" checked /> <span data-i18n="history_ask"></span></label>
+        <div class="row">
+          <button id="accept" class="primary" data-i18n="tos_accept"></button>
+          <span id="accepted" class="badge ok hidden" data-i18n="welcome_ready"></span>
+        </div>
+      </section>
+      <p class="muted small" data-i18n="welcome_pin"></p>
+      <div class="row"><a class="btn" href="options.html" data-i18n="ui_settings"></a></div>
+    </main>
+    <script type="module" src="welcome.js"></script>
+  </body>
+</html>

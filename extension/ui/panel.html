@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="appName">Media Hunter</title>
+    <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <img src="../icons/icon-32.png" alt="" width="20" height="20" />
+      <h1 class="grow ellipsis" data-i18n="appName">Media Hunter</h1>
+      <button id="btn-sidebar" class="ghost icon" data-i18n-title="ui_open_sidebar"></button>
+      <button id="btn-history" class="ghost icon" data-i18n-title="ui_history"></button>
+      <button id="btn-settings" class="ghost icon" data-i18n-title="ui_settings"></button>
+    </header>
+
+    <main id="main">
+      <section id="tos" class="notice col hidden" aria-labelledby="tos-title">
+        <h2 id="tos-title" data-i18n="tos_title"></h2>
+        <p data-i18n="tos_text"></p>
+        <div class="row"><button id="tos-accept" class="primary" data-i18n="tos_accept"></button></div>
+      </section>
+
+      <div id="content" class="col">
+        <section id="history-ask" class="notice col hidden">
+          <p data-i18n="history_ask"></p>
+          <div class="row">
+            <button id="history-yes" class="primary" data-i18n="ui_yes"></button>
+            <button id="history-no" data-i18n="ui_no"></button>
+          </div>
+        </section>
+
+        <section class="col" aria-labelledby="media-heading">
+          <div class="row">
+            <h2 id="media-heading" class="grow" data-i18n="ui_media_title"></h2>
+            <span id="media-count" class="badge"></span>
+          </div>
+          <ul id="media-list" class="list"></ul>
+          <p id="media-empty" class="muted empty hidden" data-i18n="no_media_found"></p>
+          <p id="media-unavailable" class="muted empty hidden" data-i18n="ui_page_unsupported"></p>
+        </section>
+
+        <section id="jobs-section" class="col hidden" aria-labelledby="jobs-heading">
+          <h2 id="jobs-heading" data-i18n="ui_downloads_active"></h2>
+          <ul id="jobs-list" class="list"></ul>
+        </section>
+
+        <section id="done-section" class="col hidden" aria-labelledby="done-heading">
+          <div class="row">
+            <h2 id="done-heading" class="grow" data-i18n="ui_downloads_done"></h2>
+            <button id="btn-clear" class="ghost small" data-i18n="ui_clear_completed"></button>
+          </div>
+          <ul id="done-list" class="list"></ul>
+        </section>
+
+        <details id="novideo" class="card">
+          <summary data-i18n="novideo_title"></summary>
+          <div class="col novideo-body">
+            <p class="muted small" data-i18n="novideo_text"></p>
+            <label class="row small"><input type="checkbox" id="novideo-cache" /> <span data-i18n="novideo_clear_cache"></span></label>
+            <div class="row"><button id="novideo-run" class="primary" data-i18n="novideo_run"></button></div>
+          </div>
+        </details>
+      </div>
+    </main>
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>

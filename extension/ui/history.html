@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="ui_history">History</title>
+    <link rel="stylesheet" href="common.css" />
+    <style>
+      .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+      .entry { display: flex; gap: 12px; align-items: center; }
+      .entry img, .entry .ph { width: 96px; height: 54px; border-radius: 6px; object-fit: cover; background: var(--surface-2); flex: none; }
+      .actions { display: flex; gap: 2px; }
+      .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 0.88em; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <img src="../icons/icon-48.png" alt="" />
+        <h1 class="grow" data-i18n="ui_history"></h1>
+        <a class="btn" href="options.html" data-i18n="ui_settings"></a>
+      </header>
+      <div id="disabled" class="notice warn row hidden">
+        <p class="grow" data-i18n="history_disabled"></p>
+        <button id="enable" class="primary" data-i18n="history_enable"></button>
+      </div>
+      <div class="row">
+        <label for="search" class="sr-only" data-i18n="history_search"></label>
+        <input type="search" id="search" class="grow" data-i18n-placeholder="history_search" />
+        <button id="clear" class="danger" data-i18n="history_clear"></button>
+      </div>
+      <p id="count" class="muted small"></p>
+      <ul id="list" class="list"></ul>
+      <p id="empty" class="muted hidden" data-i18n="history_empty"></p>
+    </div>
+    <script type="module" src="history.js"></script>
+  </body>
+</html>

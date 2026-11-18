@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="ui_settings">Settings</title>
+    <link rel="stylesheet" href="common.css" />
+    <style>
+      .rules { width: 100%; border-collapse: collapse; }
+      .rules th, .rules td { text-align: left; padding: 4px; border-bottom: 1px solid var(--border); }
+      .rules input[type='text'] { width: 100%; min-width: 0; }
+      .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 6px 14px; border-radius: 999px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+      .toast.show { opacity: 1; }
+      code { background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <img src="../icons/icon-48.png" alt="" />
+        <div class="grow">
+          <h1 data-i18n="ui_settings"></h1>
+          <p class="muted small" id="version"></p>
+        </div>
+        <a class="btn" href="history.html" data-i18n="ui_history"></a>
+      </header>
+
+      <section class="section">
+        <h2 data-i18n="opt_general"></h2>
+        <div class="field">
+          <label for="defaultAction" data-i18n="opt_default_action"></label>
+          <select id="defaultAction" data-setting="defaultAction">
+            <option value="download" data-i18n="action_download"></option>
+            <option value="downloadAs" data-i18n="action_download_as"></option>
+            <option value="audio" data-i18n="action_audio"></option>
+            <option value="copyUrl" data-i18n="action_copy_url"></option>
+          </select>
+        </div>
+        <div class="field"><label for="alwaysSaveAs" data-i18n="opt_always_save_as"></label><input type="checkbox" id="alwaysSaveAs" data-setting="alwaysSaveAs" /></div>
+        <div class="field">
+          <label for="subdirectory"><span data-i18n="opt_subdirectory"></span><span class="hint" data-i18n="opt_subdirectory_hint"></span></label>
+          <input type="text" id="subdirectory" data-setting="subdirectory" data-type="subdir" placeholder="Media Hunter" />
+        </div>
+        <div class="field"><label for="maxParallel" data-i18n="opt_max_parallel"></label><input type="number" id="maxParallel" min="1" max="10" data-setting="maxParallel" data-type="number" /></div>
+        <div class="field"><label for="segmentConcurrency" data-i18n="opt_segment_concurrency"></label><input type="number" id="segmentConcurrency" min="1" max="16" data-setting="segmentConcurrency" data-type="number" /></div>
+        <div class="field"><label for="retries" data-i18n="opt_retries"></label><input type="number" id="retries" min="0" max="10" data-setting="retries" data-type="number" /></div>
+        <div class="field"><label for="notifications" data-i18n="opt_notifications"></label><input type="checkbox" id="notifications" data-setting="notifications" /></div>
+        <div class="field"><label for="privateNotifications" data-i18n="opt_private_notifications"></label><input type="checkbox" id="privateNotifications" data-setting="privateNotifications" /></div>
+        <div class="field"><label for="showContextMenu" data-i18n="opt_context_menu"></label><input type="checkbox" id="showContextMenu" data-setting="showContextMenu" /></div>
+        <div class="field">
+          <label for="panelPosition" data-i18n="opt_panel_position"></label>
+          <select id="panelPosition" data-setting="panelPosition">
+            <option value="popup" data-i18n="opt_popup"></option>
+            <option value="sidebar" data-i18n="opt_sidebar"></option>
+          </select>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="opt_quality"></h2>
+        <div class="field">
+          <label for="preferredQuality" data-i18n="opt_preferred_quality"></label>
+          <select id="preferredQuality" data-setting="preferredQuality">
+            <option value="highest" data-i18n="opt_highest"></option>
+            <option value="2160">2160p</option>
+            <option value="1440">1440p</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="preferredAudioLangs"><span data-i18n="opt_audio_langs"></span><span class="hint" data-i18n="opt_langs_hint"></span></label>
+          <input type="text" id="preferredAudioLangs" data-setting="preferredAudioLangs" data-type="list" placeholder="en, tr" />
+        </div>
+        <div class="field"><label for="preferOriginalAudio" data-i18n="opt_original_audio"></label><input type="checkbox" id="preferOriginalAudio" data-setting="preferOriginalAudio" /></div>
+        <div class="field"><label for="downloadSubtitles" data-i18n="opt_subtitles"></label><input type="checkbox" id="downloadSubtitles" data-setting="downloadSubtitles" /></div>
+        <div class="field">
+          <label for="subtitleLangs"><span data-i18n="opt_subtitle_langs"></span><span class="hint" data-i18n="opt_langs_hint"></span></label>
+          <input type="text" id="subtitleLangs" data-setting="subtitleLangs" data-type="list" placeholder="en, tr" />
+        </div>
+        <div class="field"><label for="convertToMp4"><span data-i18n="opt_convert_mp4"></span><span class="hint" data-i18n="opt_convert_mp4_hint"></span></label><input type="checkbox" id="convertToMp4" data-setting="convertToMp4" /></div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="opt_detection"></h2>
+        <div class="field"><label for="minSizeKB" data-i18n="opt_min_size"></label><input type="number" id="minSizeKB" min="0" data-setting="minSizeKB" data-type="number" /></div>
+        <div class="field"><label for="detectDom" data-i18n="opt_detect_dom"></label><input type="checkbox" id="detectDom" data-setting="detectDom" /></div>
+        <div class="field"><label for="detectBlobPlaylists" data-i18n="opt_detect_blob"></label><input type="checkbox" id="detectBlobPlaylists" data-setting="detectBlobPlaylists" /></div>
+        <div class="field"><label for="includeAudioFiles" data-i18n="opt_include_audio"></label><input type="checkbox" id="includeAudioFiles" data-setting="includeAudioFiles" /></div>
+        <div class="col">
+          <label for="ignoredDomains"><span data-i18n="opt_ignored_domains"></span> <span class="hint muted small" data-i18n="opt_lines_hint"></span></label>
+          <textarea id="ignoredDomains" rows="3" data-setting="ignoredDomains" data-type="lines"></textarea>
+        </div>
+        <div class="col">
+          <label for="audioOnlySites"><span data-i18n="opt_audio_sites"></span> <span class="hint muted small" data-i18n="opt_lines_hint"></span></label>
+          <textarea id="audioOnlySites" rows="3" data-setting="audioOnlySites" data-type="lines"></textarea>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="opt_appearance"></h2>
+        <div class="field">
+          <label for="theme" data-i18n="opt_theme"></label>
+          <select id="theme" data-setting="theme">
+            <option value="system" data-i18n="opt_theme_system"></option>
+            <option value="light" data-i18n="opt_theme_light"></option>
+            <option value="dark" data-i18n="opt_theme_dark"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="popupSize" data-i18n="opt_popup_size"></label>
+          <select id="popupSize" data-setting="popupSize">
+            <option value="small" data-i18n="opt_small"></option>
+            <option value="medium" data-i18n="opt_medium"></option>
+            <option value="big" data-i18n="opt_big"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fontSize" data-i18n="opt_font_size"></label>
+          <select id="fontSize" data-setting="fontSize">
+            <option value="small" data-i18n="opt_small"></option>
+            <option value="default" data-i18n="opt_medium"></option>
+            <option value="large" data-i18n="opt_big"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="previewMode" data-i18n="opt_preview"></label>
+          <select id="previewMode" data-setting="previewMode">
+            <option value="none" data-i18n="opt_preview_none"></option>
+            <option value="image" data-i18n="opt_preview_image"></option>
+            <option value="video" data-i18n="opt_preview_video"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sortOrder" data-i18n="opt_sort"></label>
+          <select id="sortOrder" data-setting="sortOrder">
+            <option value="smart" data-i18n="opt_sort_smart"></option>
+            <option value="newest" data-i18n="opt_sort_newest"></option>
+            <option value="oldest" data-i18n="opt_sort_oldest"></option>
+          </select>
+        </div>
+        <div class="field"><label for="showCompleteInPanel" data-i18n="opt_show_complete"></label><input type="checkbox" id="showCompleteInPanel" data-setting="showCompleteInPanel" /></div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="ui_history"></h2>
+        <div class="field"><label for="historyEnabled" data-i18n="opt_history_enabled"></label><input type="checkbox" id="historyEnabled" data-setting="historyEnabled" /></div>
+        <div class="field"><label for="historyDays"><span data-i18n="opt_history_days"></span><span class="hint" data-i18n="opt_history_days_hint"></span></label><input type="number" id="historyDays" min="0" data-setting="historyDays" data-type="number" /></div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="opt_naming"></h2>
+        <div class="field">
+          <label for="filenameTemplate"><span data-i18n="opt_template"></span><span class="hint"><code>{title}</code> <code>{pagetitle}</code> <code>{domain}</code> <code>{quality}</code> <code>{date}</code> <code>{time}</code> <code>{filename}</code></span></label>
+          <input type="text" id="filenameTemplate" data-setting="filenameTemplate" placeholder="{title}" />
+        </div>
+        <p class="muted small" data-i18n="opt_rules_hint"></p>
+        <table class="rules">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="opt_rule_domain"></th>
+              <th scope="col" data-i18n="opt_rule_type"></th>
+              <th scope="col" data-i18n="opt_rule_selector"></th>
+              <th scope="col"><span class="sr-only" data-i18n="action_remove"></span></th>
+            </tr>
+          </thead>
+          <tbody id="rules"></tbody>
+        </table>
+        <div class="row">
+          <button id="rule-add" data-i18n="opt_rule_add"></button>
+          <button id="rule-defaults" class="ghost" data-i18n="opt_rule_defaults"></button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 data-i18n="opt_maintenance"></h2>
+        <div class="row" style="flex-wrap: wrap">
+          <button id="export" data-i18n="opt_export"></button>
+          <button id="import" data-i18n="opt_import"></button>
+          <input type="file" id="import-file" accept="application/json,.json" class="hidden" />
+          <button id="shortcuts" data-i18n="opt_shortcuts"></button>
+          <button id="reset" class="danger" data-i18n="opt_reset"></button>
+          <button id="reload" class="ghost" data-i18n="opt_reload"></button>
+        </div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

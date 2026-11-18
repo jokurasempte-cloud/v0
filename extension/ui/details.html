@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="action_details">Details</title>
+    <link rel="stylesheet" href="common.css" />
+    <style>
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; word-break: break-all; }
+      th { width: 160px; color: var(--muted); font-weight: 500; word-break: normal; }
+      pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; overflow: auto; max-height: 420px; font-size: 0.85em; margin: 8px 0 0; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <img src="../icons/icon-48.png" alt="" />
+        <h1 class="grow ellipsis" id="title" data-i18n="action_details"></h1>
+        <button id="copy-url" data-i18n="action_copy_url"></button>
+        <button id="copy-json" class="primary" data-i18n="details_copy_json"></button>
+      </header>
+      <p id="missing" class="notice warn hidden" data-i18n="details_missing"></p>
+      <section class="section"><h2 data-i18n="details_summary"></h2><table><tbody id="summary"></tbody></table></section>
+      <section class="section" id="variants-section"><h2 data-i18n="details_variants"></h2><table><tbody id="variants"></tbody></table></section>
+      <section class="section" id="audio-section"><h2 data-i18n="ui_audio_track"></h2><table><tbody id="audio"></tbody></table></section>
+      <section class="section" id="subs-section"><h2 data-i18n="details_subtitles"></h2><table><tbody id="subs"></tbody></table></section>
+      <section class="section">
+        <details>
+          <summary data-i18n="details_raw"></summary>
+          <pre id="json"></pre>
+        </details>
+      </section>
+    </div>
+    <script type="module" src="details.js"></script>
+  </body>
+</html>

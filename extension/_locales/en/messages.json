@@ -1,0 +1,536 @@
+{
+  "appName": {
+    "message": "Media Hunter"
+  },
+  "appDesc": {
+    "message": "Detect and download videos and audio from web pages: files, HLS and DASH streams, live recordings, subtitles."
+  },
+  "cmd_open_panel": {
+    "message": "Open Media Hunter"
+  },
+  "cmd_default_action": {
+    "message": "Run the default action on the best media of this tab"
+  },
+  "menu_download_this": {
+    "message": "Download this media"
+  },
+  "menu_download_link": {
+    "message": "Download linked media"
+  },
+  "menu_download_best": {
+    "message": "Download best media of this page"
+  },
+  "menu_download_audio": {
+    "message": "Download audio only"
+  },
+  "menu_copy_media_url": {
+    "message": "Copy media URL"
+  },
+  "menu_open_sidebar": {
+    "message": "Open in side panel"
+  },
+  "menu_history": {
+    "message": "Download history"
+  },
+  "menu_settings": {
+    "message": "Settings"
+  },
+  "notif_done_title": {
+    "message": "Download complete"
+  },
+  "notif_partial_title": {
+    "message": "Partial download saved"
+  },
+  "notif_failed_title": {
+    "message": "Download failed"
+  },
+  "no_media_found": {
+    "message": "No media detected on this page yet. Start playing the video, then check again."
+  },
+  "ui_open_sidebar": {
+    "message": "Open in side panel"
+  },
+  "ui_history": {
+    "message": "History"
+  },
+  "ui_settings": {
+    "message": "Settings"
+  },
+  "ui_yes": {
+    "message": "Yes"
+  },
+  "ui_no": {
+    "message": "No"
+  },
+  "ui_media_title": {
+    "message": "Detected media"
+  },
+  "ui_page_unsupported": {
+    "message": "Media can’t be detected on this page."
+  },
+  "ui_downloads_active": {
+    "message": "Downloading"
+  },
+  "ui_downloads_done": {
+    "message": "Finished"
+  },
+  "ui_clear_completed": {
+    "message": "Clear"
+  },
+  "ui_quality": {
+    "message": "Quality"
+  },
+  "ui_quality_auto": {
+    "message": "Preferred quality"
+  },
+  "ui_audio_track": {
+    "message": "Audio track"
+  },
+  "ui_audio_auto": {
+    "message": "Preferred audio"
+  },
+  "ui_more_actions": {
+    "message": "More actions"
+  },
+  "tos_title": {
+    "message": "Legal use"
+  },
+  "tos_text": {
+    "message": "Only download content you own or have permission to save. Respect copyright and the terms of the sites you visit. DRM-protected media is never downloaded. Media Hunter has no tracking and sends no data anywhere."
+  },
+  "tos_accept": {
+    "message": "I understand"
+  },
+  "history_ask": {
+    "message": "Keep a local history of your downloads?"
+  },
+  "action_download": {
+    "message": "Download"
+  },
+  "action_download_as": {
+    "message": "Download as…"
+  },
+  "action_audio": {
+    "message": "Audio only"
+  },
+  "action_copy_url": {
+    "message": "Copy URL"
+  },
+  "action_details": {
+    "message": "Details"
+  },
+  "action_remove": {
+    "message": "Remove"
+  },
+  "action_always": {
+    "message": "Always: $1"
+  },
+  "action_audio_site_on": {
+    "message": "Always audio only on $1"
+  },
+  "action_audio_site_off": {
+    "message": "Stop audio only on $1"
+  },
+  "badge_live": {
+    "message": "LIVE"
+  },
+  "badge_drm": {
+    "message": "DRM"
+  },
+  "badge_unsupported": {
+    "message": "Unsupported"
+  },
+  "badge_audio": {
+    "message": "Audio"
+  },
+  "badge_partial": {
+    "message": "Partial"
+  },
+  "job_queued": {
+    "message": "Queued"
+  },
+  "job_recording": {
+    "message": "Recording $1"
+  },
+  "job_segments": {
+    "message": "$1/$2 segments"
+  },
+  "job_stop_save": {
+    "message": "Stop recording and save"
+  },
+  "job_stop_partial": {
+    "message": "Stop and save what is downloaded"
+  },
+  "job_cancel": {
+    "message": "Cancel"
+  },
+  "job_open": {
+    "message": "Open file"
+  },
+  "job_show_folder": {
+    "message": "Show in folder"
+  },
+  "job_source_tab": {
+    "message": "Go to source page"
+  },
+  "job_retry": {
+    "message": "Retry"
+  },
+  "job_delete_file": {
+    "message": "Delete file"
+  },
+  "job_delete_confirm": {
+    "message": "Delete the downloaded file from disk?"
+  },
+  "job_remove": {
+    "message": "Remove from list"
+  },
+  "err_drm": {
+    "message": "Protected by DRM, can’t be downloaded."
+  },
+  "err_unsupported": {
+    "message": "This format isn’t supported (encrypted signature)."
+  },
+  "err_noaudio": {
+    "message": "No separate audio track available."
+  },
+  "err_interrupted": {
+    "message": "Interrupted"
+  },
+  "err_cancelled": {
+    "message": "Cancelled"
+  },
+  "err_generic": {
+    "message": "Something went wrong"
+  },
+  "err_open_failed": {
+    "message": "The file couldn’t be opened."
+  },
+  "err_file_missing": {
+    "message": "The file no longer exists on disk."
+  },
+  "novideo_title": {
+    "message": "No video?"
+  },
+  "novideo_text": {
+    "message": "Reload the page with a fresh cache so the media requests can be seen again."
+  },
+  "novideo_clear_cache": {
+    "message": "Also clear this site’s cache"
+  },
+  "novideo_run": {
+    "message": "Reload and detect"
+  },
+  "history_disabled": {
+    "message": "History is turned off. New downloads aren’t recorded."
+  },
+  "history_enable": {
+    "message": "Turn on"
+  },
+  "history_search": {
+    "message": "Search history"
+  },
+  "history_clear": {
+    "message": "Clear history"
+  },
+  "history_clear_confirm": {
+    "message": "Remove all history entries? Files on disk are kept."
+  },
+  "history_count": {
+    "message": "$1 entries"
+  },
+  "history_empty": {
+    "message": "Nothing here yet."
+  },
+  "details_copy_json": {
+    "message": "Copy JSON"
+  },
+  "details_copied": {
+    "message": "Copied"
+  },
+  "details_missing": {
+    "message": "This media is no longer available. The page may have been reloaded or closed."
+  },
+  "details_summary": {
+    "message": "Summary"
+  },
+  "details_variants": {
+    "message": "Qualities"
+  },
+  "details_subtitles": {
+    "message": "Subtitles"
+  },
+  "details_raw": {
+    "message": "Raw data"
+  },
+  "details_type": {
+    "message": "Type"
+  },
+  "details_page": {
+    "message": "Page"
+  },
+  "details_page_title": {
+    "message": "Page title"
+  },
+  "details_mime": {
+    "message": "MIME type"
+  },
+  "details_size": {
+    "message": "Size"
+  },
+  "details_duration": {
+    "message": "Duration"
+  },
+  "details_resolution": {
+    "message": "Resolution"
+  },
+  "details_source": {
+    "message": "Detected by"
+  },
+  "details_detected": {
+    "message": "Detected at"
+  },
+  "opt_saved": {
+    "message": "Saved"
+  },
+  "opt_general": {
+    "message": "General"
+  },
+  "opt_default_action": {
+    "message": "Default action"
+  },
+  "opt_always_save_as": {
+    "message": "Always ask where to save"
+  },
+  "opt_subdirectory": {
+    "message": "Subfolder in Downloads"
+  },
+  "opt_subdirectory_hint": {
+    "message": "Leave empty to save directly into Downloads."
+  },
+  "opt_max_parallel": {
+    "message": "Simultaneous downloads"
+  },
+  "opt_segment_concurrency": {
+    "message": "Parallel segment requests per stream"
+  },
+  "opt_retries": {
+    "message": "Retries per segment"
+  },
+  "opt_notifications": {
+    "message": "Show notifications"
+  },
+  "opt_private_notifications": {
+    "message": "Show notifications for private windows"
+  },
+  "opt_context_menu": {
+    "message": "Show in right-click menu"
+  },
+  "opt_panel_position": {
+    "message": "Toolbar button opens"
+  },
+  "opt_popup": {
+    "message": "Popup"
+  },
+  "opt_sidebar": {
+    "message": "Side panel"
+  },
+  "opt_quality": {
+    "message": "Quality, audio and subtitles"
+  },
+  "opt_preferred_quality": {
+    "message": "Preferred video quality"
+  },
+  "opt_highest": {
+    "message": "Highest available"
+  },
+  "opt_audio_langs": {
+    "message": "Preferred audio languages"
+  },
+  "opt_langs_hint": {
+    "message": "Comma-separated language codes, in order of preference."
+  },
+  "opt_original_audio": {
+    "message": "Prefer the original audio track"
+  },
+  "opt_subtitles": {
+    "message": "Download subtitles when available"
+  },
+  "opt_subtitle_langs": {
+    "message": "Subtitle languages"
+  },
+  "opt_convert_mp4": {
+    "message": "Convert MPEG-TS streams to MP4"
+  },
+  "opt_convert_mp4_hint": {
+    "message": "When off, TS streams are saved as .ts files."
+  },
+  "opt_detection": {
+    "message": "Detection"
+  },
+  "opt_min_size": {
+    "message": "Ignore files smaller than (KB)"
+  },
+  "opt_detect_dom": {
+    "message": "Scan page elements (video, audio, links)"
+  },
+  "opt_detect_blob": {
+    "message": "Detect streams created by page scripts"
+  },
+  "opt_include_audio": {
+    "message": "Include audio files"
+  },
+  "opt_ignored_domains": {
+    "message": "Ignored websites"
+  },
+  "opt_audio_sites": {
+    "message": "Always audio only on these websites"
+  },
+  "opt_lines_hint": {
+    "message": "One domain per line"
+  },
+  "opt_appearance": {
+    "message": "Appearance"
+  },
+  "opt_theme": {
+    "message": "Theme"
+  },
+  "opt_theme_system": {
+    "message": "System"
+  },
+  "opt_theme_light": {
+    "message": "Light"
+  },
+  "opt_theme_dark": {
+    "message": "Dark"
+  },
+  "opt_popup_size": {
+    "message": "Popup width"
+  },
+  "opt_font_size": {
+    "message": "Text size"
+  },
+  "opt_small": {
+    "message": "Small"
+  },
+  "opt_medium": {
+    "message": "Medium"
+  },
+  "opt_big": {
+    "message": "Large"
+  },
+  "opt_preview": {
+    "message": "Media preview"
+  },
+  "opt_preview_none": {
+    "message": "None"
+  },
+  "opt_preview_image": {
+    "message": "Image"
+  },
+  "opt_preview_video": {
+    "message": "Short video on hover"
+  },
+  "opt_sort": {
+    "message": "Sort media by"
+  },
+  "opt_sort_smart": {
+    "message": "Smart"
+  },
+  "opt_sort_newest": {
+    "message": "Newest first"
+  },
+  "opt_sort_oldest": {
+    "message": "Oldest first"
+  },
+  "opt_show_complete": {
+    "message": "Show finished downloads in the panel"
+  },
+  "opt_history_enabled": {
+    "message": "Keep download history"
+  },
+  "opt_history_days": {
+    "message": "Forget history after (days)"
+  },
+  "opt_history_days_hint": {
+    "message": "0 keeps entries forever."
+  },
+  "opt_naming": {
+    "message": "File naming"
+  },
+  "opt_template": {
+    "message": "File name template"
+  },
+  "opt_rules_hint": {
+    "message": "Smart naming: on matching websites the title is read from the page with a CSS selector, XPath or a regular expression on the page title."
+  },
+  "opt_rule_domain": {
+    "message": "Website"
+  },
+  "opt_rule_type": {
+    "message": "Type"
+  },
+  "opt_rule_selector": {
+    "message": "Selector"
+  },
+  "opt_rule_add": {
+    "message": "Add rule"
+  },
+  "opt_rule_defaults": {
+    "message": "Restore default rules"
+  },
+  "opt_maintenance": {
+    "message": "Maintenance"
+  },
+  "opt_export": {
+    "message": "Export settings"
+  },
+  "opt_import": {
+    "message": "Import settings"
+  },
+  "opt_imported": {
+    "message": "Settings imported"
+  },
+  "opt_import_failed": {
+    "message": "That file isn’t a valid settings file"
+  },
+  "opt_shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "opt_reset": {
+    "message": "Reset all settings"
+  },
+  "opt_reset_confirm": {
+    "message": "Reset every setting to its default value?"
+  },
+  "opt_reload": {
+    "message": "Reload extension"
+  },
+  "welcome_title": {
+    "message": "Welcome to Media Hunter"
+  },
+  "welcome_features": {
+    "message": "What it does"
+  },
+  "welcome_f1": {
+    "message": "Finds videos and audio as they load: MP4, WebM, MP3, M4A, HLS (m3u8) and DASH (mpd)."
+  },
+  "welcome_f2": {
+    "message": "Downloads streams segment by segment and joins them into a single MP4, including AES-128 encrypted HLS."
+  },
+  "welcome_f3": {
+    "message": "Records live streams until you press Stop, and saves subtitles in your languages."
+  },
+  "welcome_f4": {
+    "message": "Picks your preferred quality and audio language, names files smartly, and keeps a local history."
+  },
+  "welcome_f5": {
+    "message": "Works from the toolbar popup, the side panel, the right-click menu or a keyboard shortcut."
+  },
+  "welcome_ready": {
+    "message": "Ready"
+  },
+  "welcome_pin": {
+    "message": "Tip: pin Media Hunter to the toolbar from the extensions menu. The icon turns colored and shows a count when media is found."
+  }
+}

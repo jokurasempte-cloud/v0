@@ -1,0 +1,536 @@
+{
+  "appName": {
+    "message": "Medya Avcısı"
+  },
+  "appDesc": {
+    "message": "Web sayfalarındaki video ve sesleri bulup indirin: dosyalar, HLS ve DASH akışları, canlı kayıt, altyazılar."
+  },
+  "cmd_open_panel": {
+    "message": "Medya Avcısı’nı aç"
+  },
+  "cmd_default_action": {
+    "message": "Bu sekmedeki en iyi medyada varsayılan eylemi çalıştır"
+  },
+  "menu_download_this": {
+    "message": "Bu medyayı indir"
+  },
+  "menu_download_link": {
+    "message": "Bağlantıdaki medyayı indir"
+  },
+  "menu_download_best": {
+    "message": "Sayfadaki en iyi medyayı indir"
+  },
+  "menu_download_audio": {
+    "message": "Sadece sesi indir"
+  },
+  "menu_copy_media_url": {
+    "message": "Medya adresini kopyala"
+  },
+  "menu_open_sidebar": {
+    "message": "Yan panelde aç"
+  },
+  "menu_history": {
+    "message": "İndirme geçmişi"
+  },
+  "menu_settings": {
+    "message": "Ayarlar"
+  },
+  "notif_done_title": {
+    "message": "İndirme tamamlandı"
+  },
+  "notif_partial_title": {
+    "message": "Kısmi indirme kaydedildi"
+  },
+  "notif_failed_title": {
+    "message": "İndirme başarısız"
+  },
+  "no_media_found": {
+    "message": "Bu sayfada henüz medya bulunamadı. Videoyu oynatmaya başlayıp tekrar bakın."
+  },
+  "ui_open_sidebar": {
+    "message": "Yan panelde aç"
+  },
+  "ui_history": {
+    "message": "Geçmiş"
+  },
+  "ui_settings": {
+    "message": "Ayarlar"
+  },
+  "ui_yes": {
+    "message": "Evet"
+  },
+  "ui_no": {
+    "message": "Hayır"
+  },
+  "ui_media_title": {
+    "message": "Bulunan medya"
+  },
+  "ui_page_unsupported": {
+    "message": "Bu sayfada medya algılanamaz."
+  },
+  "ui_downloads_active": {
+    "message": "İndiriliyor"
+  },
+  "ui_downloads_done": {
+    "message": "Tamamlananlar"
+  },
+  "ui_clear_completed": {
+    "message": "Temizle"
+  },
+  "ui_quality": {
+    "message": "Kalite"
+  },
+  "ui_quality_auto": {
+    "message": "Tercih edilen kalite"
+  },
+  "ui_audio_track": {
+    "message": "Ses parçası"
+  },
+  "ui_audio_auto": {
+    "message": "Tercih edilen ses"
+  },
+  "ui_more_actions": {
+    "message": "Diğer eylemler"
+  },
+  "tos_title": {
+    "message": "Yasal kullanım"
+  },
+  "tos_text": {
+    "message": "Yalnızca size ait olan ya da kaydetme izniniz bulunan içerikleri indirin. Telif haklarına ve ziyaret ettiğiniz sitelerin kurallarına uyun. DRM korumalı medya asla indirilmez. Medya Avcısı takip yapmaz ve hiçbir yere veri göndermez."
+  },
+  "tos_accept": {
+    "message": "Anladım"
+  },
+  "history_ask": {
+    "message": "İndirmelerinizin yerel bir geçmişi tutulsun mu?"
+  },
+  "action_download": {
+    "message": "İndir"
+  },
+  "action_download_as": {
+    "message": "Farklı indir…"
+  },
+  "action_audio": {
+    "message": "Sadece ses"
+  },
+  "action_copy_url": {
+    "message": "Adresi kopyala"
+  },
+  "action_details": {
+    "message": "Ayrıntılar"
+  },
+  "action_remove": {
+    "message": "Kaldır"
+  },
+  "action_always": {
+    "message": "Her zaman: $1"
+  },
+  "action_audio_site_on": {
+    "message": "$1 için her zaman sadece ses"
+  },
+  "action_audio_site_off": {
+    "message": "$1 için sadece sesi kapat"
+  },
+  "badge_live": {
+    "message": "CANLI"
+  },
+  "badge_drm": {
+    "message": "DRM"
+  },
+  "badge_unsupported": {
+    "message": "Desteklenmiyor"
+  },
+  "badge_audio": {
+    "message": "Ses"
+  },
+  "badge_partial": {
+    "message": "Kısmi"
+  },
+  "job_queued": {
+    "message": "Sırada"
+  },
+  "job_recording": {
+    "message": "Kaydediliyor $1"
+  },
+  "job_segments": {
+    "message": "$1/$2 parça"
+  },
+  "job_stop_save": {
+    "message": "Kaydı durdur ve kaydet"
+  },
+  "job_stop_partial": {
+    "message": "Durdur ve inenleri kaydet"
+  },
+  "job_cancel": {
+    "message": "İptal"
+  },
+  "job_open": {
+    "message": "Dosyayı aç"
+  },
+  "job_show_folder": {
+    "message": "Klasörde göster"
+  },
+  "job_source_tab": {
+    "message": "Kaynak sayfaya git"
+  },
+  "job_retry": {
+    "message": "Yeniden dene"
+  },
+  "job_delete_file": {
+    "message": "Dosyayı sil"
+  },
+  "job_delete_confirm": {
+    "message": "İndirilen dosya diskten silinsin mi?"
+  },
+  "job_remove": {
+    "message": "Listeden kaldır"
+  },
+  "err_drm": {
+    "message": "DRM ile korunuyor, indirilemez."
+  },
+  "err_unsupported": {
+    "message": "Bu biçim desteklenmiyor (şifreli imza)."
+  },
+  "err_noaudio": {
+    "message": "Ayrı bir ses parçası yok."
+  },
+  "err_interrupted": {
+    "message": "Yarıda kesildi"
+  },
+  "err_cancelled": {
+    "message": "İptal edildi"
+  },
+  "err_generic": {
+    "message": "Bir şeyler ters gitti"
+  },
+  "err_open_failed": {
+    "message": "Dosya açılamadı."
+  },
+  "err_file_missing": {
+    "message": "Dosya artık diskte yok."
+  },
+  "novideo_title": {
+    "message": "Video yok mu?"
+  },
+  "novideo_text": {
+    "message": "Medya isteklerinin yeniden görülebilmesi için sayfayı önbelleksiz yenileyin."
+  },
+  "novideo_clear_cache": {
+    "message": "Bu sitenin önbelleğini de temizle"
+  },
+  "novideo_run": {
+    "message": "Yenile ve algıla"
+  },
+  "history_disabled": {
+    "message": "Geçmiş kapalı. Yeni indirmeler kaydedilmiyor."
+  },
+  "history_enable": {
+    "message": "Aç"
+  },
+  "history_search": {
+    "message": "Geçmişte ara"
+  },
+  "history_clear": {
+    "message": "Geçmişi temizle"
+  },
+  "history_clear_confirm": {
+    "message": "Tüm geçmiş silinsin mi? Diskteki dosyalar korunur."
+  },
+  "history_count": {
+    "message": "$1 kayıt"
+  },
+  "history_empty": {
+    "message": "Henüz bir şey yok."
+  },
+  "details_copy_json": {
+    "message": "JSON kopyala"
+  },
+  "details_copied": {
+    "message": "Kopyalandı"
+  },
+  "details_missing": {
+    "message": "Bu medya artık yok. Sayfa yenilenmiş veya kapatılmış olabilir."
+  },
+  "details_summary": {
+    "message": "Özet"
+  },
+  "details_variants": {
+    "message": "Kaliteler"
+  },
+  "details_subtitles": {
+    "message": "Altyazılar"
+  },
+  "details_raw": {
+    "message": "Ham veri"
+  },
+  "details_type": {
+    "message": "Tür"
+  },
+  "details_page": {
+    "message": "Sayfa"
+  },
+  "details_page_title": {
+    "message": "Sayfa başlığı"
+  },
+  "details_mime": {
+    "message": "MIME türü"
+  },
+  "details_size": {
+    "message": "Boyut"
+  },
+  "details_duration": {
+    "message": "Süre"
+  },
+  "details_resolution": {
+    "message": "Çözünürlük"
+  },
+  "details_source": {
+    "message": "Algılayan"
+  },
+  "details_detected": {
+    "message": "Algılanma zamanı"
+  },
+  "opt_saved": {
+    "message": "Kaydedildi"
+  },
+  "opt_general": {
+    "message": "Genel"
+  },
+  "opt_default_action": {
+    "message": "Varsayılan eylem"
+  },
+  "opt_always_save_as": {
+    "message": "Her zaman nereye kaydedileceğini sor"
+  },
+  "opt_subdirectory": {
+    "message": "İndirilenler içinde alt klasör"
+  },
+  "opt_subdirectory_hint": {
+    "message": "Doğrudan İndirilenler’e kaydetmek için boş bırakın."
+  },
+  "opt_max_parallel": {
+    "message": "Eşzamanlı indirme sayısı"
+  },
+  "opt_segment_concurrency": {
+    "message": "Akış başına paralel parça isteği"
+  },
+  "opt_retries": {
+    "message": "Parça başına yeniden deneme"
+  },
+  "opt_notifications": {
+    "message": "Bildirim göster"
+  },
+  "opt_private_notifications": {
+    "message": "Gizli pencereler için bildirim göster"
+  },
+  "opt_context_menu": {
+    "message": "Sağ tık menüsünde göster"
+  },
+  "opt_panel_position": {
+    "message": "Araç çubuğu düğmesi şunu açar"
+  },
+  "opt_popup": {
+    "message": "Açılır pencere"
+  },
+  "opt_sidebar": {
+    "message": "Yan panel"
+  },
+  "opt_quality": {
+    "message": "Kalite, ses ve altyazı"
+  },
+  "opt_preferred_quality": {
+    "message": "Tercih edilen video kalitesi"
+  },
+  "opt_highest": {
+    "message": "En yüksek"
+  },
+  "opt_audio_langs": {
+    "message": "Tercih edilen ses dilleri"
+  },
+  "opt_langs_hint": {
+    "message": "Virgülle ayrılmış dil kodları, öncelik sırasıyla."
+  },
+  "opt_original_audio": {
+    "message": "Orijinal ses parçasını tercih et"
+  },
+  "opt_subtitles": {
+    "message": "Varsa altyazıları indir"
+  },
+  "opt_subtitle_langs": {
+    "message": "Altyazı dilleri"
+  },
+  "opt_convert_mp4": {
+    "message": "MPEG-TS akışlarını MP4’e dönüştür"
+  },
+  "opt_convert_mp4_hint": {
+    "message": "Kapalıyken TS akışları .ts dosyası olarak kaydedilir."
+  },
+  "opt_detection": {
+    "message": "Algılama"
+  },
+  "opt_min_size": {
+    "message": "Şundan küçük dosyaları yoksay (KB)"
+  },
+  "opt_detect_dom": {
+    "message": "Sayfa öğelerini tara (video, ses, bağlantılar)"
+  },
+  "opt_detect_blob": {
+    "message": "Sayfa betiklerinin oluşturduğu akışları algıla"
+  },
+  "opt_include_audio": {
+    "message": "Ses dosyalarını dahil et"
+  },
+  "opt_ignored_domains": {
+    "message": "Yoksayılan siteler"
+  },
+  "opt_audio_sites": {
+    "message": "Bu sitelerde her zaman sadece ses"
+  },
+  "opt_lines_hint": {
+    "message": "Her satıra bir alan adı"
+  },
+  "opt_appearance": {
+    "message": "Görünüm"
+  },
+  "opt_theme": {
+    "message": "Tema"
+  },
+  "opt_theme_system": {
+    "message": "Sistem"
+  },
+  "opt_theme_light": {
+    "message": "Açık"
+  },
+  "opt_theme_dark": {
+    "message": "Koyu"
+  },
+  "opt_popup_size": {
+    "message": "Açılır pencere genişliği"
+  },
+  "opt_font_size": {
+    "message": "Yazı boyutu"
+  },
+  "opt_small": {
+    "message": "Küçük"
+  },
+  "opt_medium": {
+    "message": "Orta"
+  },
+  "opt_big": {
+    "message": "Büyük"
+  },
+  "opt_preview": {
+    "message": "Medya önizleme"
+  },
+  "opt_preview_none": {
+    "message": "Yok"
+  },
+  "opt_preview_image": {
+    "message": "Resim"
+  },
+  "opt_preview_video": {
+    "message": "Üzerine gelince kısa video"
+  },
+  "opt_sort": {
+    "message": "Medya sıralaması"
+  },
+  "opt_sort_smart": {
+    "message": "Akıllı"
+  },
+  "opt_sort_newest": {
+    "message": "Önce en yeni"
+  },
+  "opt_sort_oldest": {
+    "message": "Önce en eski"
+  },
+  "opt_show_complete": {
+    "message": "Tamamlanan indirmeleri panelde göster"
+  },
+  "opt_history_enabled": {
+    "message": "İndirme geçmişini tut"
+  },
+  "opt_history_days": {
+    "message": "Geçmişi şu kadar gün sonra unut"
+  },
+  "opt_history_days_hint": {
+    "message": "0 kayıtları sonsuza kadar tutar."
+  },
+  "opt_naming": {
+    "message": "Dosya adlandırma"
+  },
+  "opt_template": {
+    "message": "Dosya adı şablonu"
+  },
+  "opt_rules_hint": {
+    "message": "Akıllı adlandırma: eşleşen sitelerde başlık sayfadan CSS seçici, XPath veya sayfa başlığına uygulanan düzenli ifade ile okunur."
+  },
+  "opt_rule_domain": {
+    "message": "Site"
+  },
+  "opt_rule_type": {
+    "message": "Tür"
+  },
+  "opt_rule_selector": {
+    "message": "Seçici"
+  },
+  "opt_rule_add": {
+    "message": "Kural ekle"
+  },
+  "opt_rule_defaults": {
+    "message": "Varsayılan kuralları geri yükle"
+  },
+  "opt_maintenance": {
+    "message": "Bakım"
+  },
+  "opt_export": {
+    "message": "Ayarları dışa aktar"
+  },
+  "opt_import": {
+    "message": "Ayarları içe aktar"
+  },
+  "opt_imported": {
+    "message": "Ayarlar içe aktarıldı"
+  },
+  "opt_import_failed": {
+    "message": "Bu dosya geçerli bir ayar dosyası değil"
+  },
+  "opt_shortcuts": {
+    "message": "Klavye kısayolları"
+  },
+  "opt_reset": {
+    "message": "Tüm ayarları sıfırla"
+  },
+  "opt_reset_confirm": {
+    "message": "Tüm ayarlar varsayılan değerlerine dönsün mü?"
+  },
+  "opt_reload": {
+    "message": "Eklentiyi yeniden yükle"
+  },
+  "welcome_title": {
+    "message": "Medya Avcısı’na hoş geldiniz"
+  },
+  "welcome_features": {
+    "message": "Neler yapar"
+  },
+  "welcome_f1": {
+    "message": "Yüklenen video ve sesleri bulur: MP4, WebM, MP3, M4A, HLS (m3u8) ve DASH (mpd)."
+  },
+  "welcome_f2": {
+    "message": "Akışları parça parça indirip tek bir MP4’te birleştirir; AES-128 şifreli HLS dahil."
+  },
+  "welcome_f3": {
+    "message": "Canlı yayınları siz Durdur’a basana kadar kaydeder, altyazıları seçtiğiniz dillerde kaydeder."
+  },
+  "welcome_f4": {
+    "message": "Tercih ettiğiniz kalite ve ses dilini seçer, dosyaları akıllıca adlandırır, yerel geçmiş tutar."
+  },
+  "welcome_f5": {
+    "message": "Araç çubuğu penceresinden, yan panelden, sağ tık menüsünden veya klavye kısayoluyla çalışır."
+  },
+  "welcome_ready": {
+    "message": "Hazır"
+  },
+  "welcome_pin": {
+    "message": "İpucu: Medya Avcısı’nı uzantılar menüsünden araç çubuğuna sabitleyin. Medya bulunduğunda simge renklenir ve sayı gösterir."
+  }
+}
