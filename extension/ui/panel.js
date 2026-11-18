@@ -60,7 +60,7 @@ function sortMedia(list, order) {
   const arr = [...list]
   if (order === 'newest') return arr.sort((a, b) => (b.detectedAt || 0) - (a.detectedAt || 0))
   if (order === 'oldest') return arr.sort((a, b) => (a.detectedAt || 0) - (b.detectedAt || 0))
-  const rank = (m) => (m.drm || m.unsupported ? 0 : 2) + (m.kind === 'file' ? 0 : 1)
+  const rank = (m) => (m.drm || m.unsupported ? 0 : 2) + (m.kind === 'file' ? 0 : m.kind === 'youtube' ? 1.5 : 1)
   return arr.sort((a, b) => rank(b) - rank(a) || (b.height || 0) - (a.height || 0) || (b.size || 0) - (a.size || 0))
 }
 
@@ -71,7 +71,7 @@ function mediaTitle(m) {
 function kindLabel(m) {
   if (m.kind === 'hls') return 'HLS'
   if (m.kind === 'dash') return 'DASH'
-  if (m.kind === 'youtube') return 'YouTube'
+  if (m.kind === 'youtube') return 'FMT'
   return (m.ext || 'file').toUpperCase()
 }
 

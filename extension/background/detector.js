@@ -108,12 +108,14 @@ export async function onHeadersReceived(details) {
   })
 }
 
-export async function detectHls(tabId, url, { pageUrl, frameUrl, text, source = 'network' } = {}) {
+// `extra` overrides entry fields (e.g. a stable key and title for YouTube's own manifests, whose
+// URLs change on every player request).
+export async function detectHls(tabId, url, { pageUrl, frameUrl, text, source = 'network', extra = null } = {}) {
   const flightKey = tabId + '|' + url
   if (!text && inflight.has(flightKey)) return
-  if (!text && (await store.isChildUrl(tabId, url))) return
+  if (!text && !extra?.key && (await store.isChildUrl(tabId, url))) return
   const tab = await store.getTab(tabId)
-  if (!text && tab?.media.some((m) => m.key === store.stripQuery(url) && m.kind === 'hls')) return
+  if (!text && !extra?.key && tab?.media.some((m) => m.key === store.stripQuery(url) && m.kind === 'hls')) return
   inflight.add(flightKey)
   try {
     const body = text ?? (await fetchText(url))
@@ -121,7 +123,7 @@ export async function detectHls(tabId, url, { pageUrl, frameUrl, text, source = 
     const pl = parsePlaylist(body, url)
     const entry = {
       id: uid('m'),
-      key: text ? 'blob:' + hashString(body) : store.stripQuery(url),
+      key: extra?.key || (text ? 'blob:' + hashString(body) : store.stripQuery(url)),
       kind: 'hls',
       source,
       url,
@@ -178,9 +180,9 @@ export async function detectHls(tabId, url, { pageUrl, frameUrl, text, source = 
       entry.variants = [{ id: 'v0', url, label: 'auto' }]
       const audioish = pl.segments.every((s) => /\.(aac|mp3|m4a|ac3)(\?|$)/i.test(s.url))
       entry.audioOnly = audioish
-      if (tab?.media.some((m) => m.kind === 'hls' && m.hlsType === 'master')) return
+      if (!extra?.key && tab?.media.some((m) => m.kind === 'hls' && m.hlsType === 'master')) return
     }
-    await store.upsertMedia(tabId, entry)
+    await store.upsertMedia(tabId, withExtra(entry, extra))
   } catch (e) {
     console.debug('[media-hunter] hls detect failed', url, e?.message)
   } finally {
@@ -188,11 +190,11 @@ export async function detectHls(tabId, url, { pageUrl, frameUrl, text, source = 
   }
 }
 
-export async function detectDash(tabId, url, { pageUrl, frameUrl, text, source = 'network' } = {}) {
+export async function detectDash(tabId, url, { pageUrl, frameUrl, text, source = 'network', extra = null } = {}) {
   const flightKey = tabId + '|' + url
   if (!text && inflight.has(flightKey)) return
   const tab = await store.getTab(tabId)
-  if (!text && tab?.media.some((m) => m.key === store.stripQuery(url) && m.kind === 'dash')) return
+  if (!text && !extra?.key && tab?.media.some((m) => m.key === store.stripQuery(url) && m.kind === 'dash')) return
   inflight.add(flightKey)
   try {
     const body = text ?? (await fetchText(url))
@@ -242,7 +244,7 @@ export async function detectDash(tabId, url, { pageUrl, frameUrl, text, source =
     }
     const top = variants[0]
     const audioBw = audioTracks[0]?.bandwidth || 0
-    await store.upsertMedia(tabId, {
+    await store.upsertMedia(tabId, withExtra({
       id: uid('m'),
       key: text ? 'blob:' + hashString(body) : store.stripQuery(url),
       kind: 'dash',
@@ -265,12 +267,19 @@ export async function detectDash(tabId, url, { pageUrl, frameUrl, text, source =
       audioOnly,
       detectedAt: Date.now(),
       manifestText: text && body.length < 400000 ? body : undefined,
-    })
+    }, extra))
   } catch (e) {
     console.debug('[media-hunter] dash detect failed', url, e?.message)
   } finally {
     inflight.delete(flightKey)
   }
+}
+
+function withExtra(entry, extra) {
+  if (!extra) return entry
+  const out = { ...entry }
+  for (const [k, v] of Object.entries(extra)) if (v !== undefined && v !== null && v !== '' && !(k === 'duration' && out.duration)) out[k] = v
+  return out
 }
 
 export function hashString(s) {
@@ -348,6 +357,7 @@ export async function onPlaylistText(tabId, frameUrl, { text, baseUrl }) {
 
 const ytRequests = new Map()
 const YT_RESOLVE_TIMEOUT = 60000
+const YT_HLS_TIMEOUT = 30000
 
 function ytRequestSignature(data) {
   const first = data.adaptiveFormats?.[0] || data.formats?.[0]
@@ -378,42 +388,85 @@ async function resolveInOffscreen(data) {
   }
 }
 
+async function lookupHlsInOffscreen(data) {
+  let timer
+  const timeout = new Promise((resolve) => (timer = setTimeout(() => resolve(null), YT_HLS_TIMEOUT)))
+  try {
+    const res = await Promise.race([sendToOffscreen({ type: 'ytHls', request: { videoId: data.videoId, poToken: data.poToken || '', visitorData: data.visitorData || '' } }), timeout])
+    if (res?.ok) return res.result?.url || null
+    if (res) console.debug('[media-hunter] YouTube HLS lookup failed:', res.error, res.detail)
+    return null
+  } catch (e) {
+    console.debug('[media-hunter] YouTube HLS lookup failed:', e?.message || e)
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// YouTube's own HLS / DASH manifests for a video, listed next to the FMT (format list) entry.
+async function addYoutubeManifests(tabId, base, { hlsUrl, dashUrl, pageUrl, frameUrl }) {
+  const extra = { videoId: base.videoId, title: base.title, pageTitle: base.pageTitle, thumbnail: base.thumbnail, duration: base.duration }
+  let added = false
+  if (hlsUrl) {
+    await ensureRefererRule(hlsUrl, pageUrl)
+    await detectHls(tabId, hlsUrl, { pageUrl, frameUrl, source: 'youtube', extra: { ...extra, key: 'yt-hls:' + base.videoId } })
+  }
+  if (dashUrl) {
+    await ensureRefererRule(dashUrl, pageUrl)
+    await detectDash(tabId, dashUrl, { pageUrl, frameUrl, source: 'youtube', extra: { ...extra, key: 'yt-dash:' + base.videoId } })
+  }
+  const media = (await store.getTab(tabId))?.media || []
+  for (const k of ['yt-hls:', 'yt-dash:']) if (media.some((m) => m.key === k + base.videoId)) added = true
+  return added
+}
+
 export async function onYoutube(tabId, frameUrl, data) {
   if (!data?.videoId) return
   const pageUrl = await pageUrlOf(tabId, frameUrl)
-  if (data.hlsManifestUrl) {
-    await detectHls(tabId, data.hlsManifestUrl, { pageUrl, frameUrl, source: 'youtube' })
-    return
-  }
   const settings = await getSettings()
   const key = 'yt:' + data.videoId
   await store.removeMedia(tabId, (m) => m.source === 'youtube' && m.videoId !== data.videoId)
   const base = { key, kind: 'youtube', source: 'youtube', videoId: data.videoId, url: pageUrl, pageUrl, title: data.title, pageTitle: data.title, thumbnail: data.thumbnail, duration: data.duration }
 
+  // Live streams only have usable manifests; their adaptive formats are live segments.
+  if (data.isLive && (data.hlsManifestUrl || data.dashManifestUrl)) {
+    await addYoutubeManifests(tabId, base, { hlsUrl: data.hlsManifestUrl, dashUrl: data.dashManifestUrl, pageUrl, frameUrl })
+    return
+  }
+
   let failure = null
+  let hlsUrl = data.hlsManifestUrl || null
+  let hlsLookup = null
   if (settings.youtubeDecipher !== false) {
     const reqKey = tabId + ':' + data.videoId
     const signature = ytRequestSignature(data)
     if (ytRequests.get(reqKey) === signature) return
     ytRequests.set(reqKey, signature)
     if (ytRequests.size > 200) ytRequests.delete(ytRequests.keys().next().value)
+    if (!hlsUrl) hlsLookup = lookupHlsInOffscreen(data)
     const existing = (await store.getTab(tabId))?.media.find((m) => m.key === key)
     if (!existing?.variants?.length) await store.upsertMedia(tabId, { id: uid('m'), ...base, resolving: true, unsupported: false, detectedAt: Date.now() })
     const { result, error } = await resolveInOffscreen(data)
     // The user may have navigated away while the player script was being processed.
     if (!(await store.getTab(tabId))?.media.some((m) => m.key === key)) return
     if (result) {
-      if (result.hlsManifestUrl && !result.formats?.length && !result.adaptiveFormats?.length) {
-        await store.removeMedia(tabId, (m) => m.key === key)
-        await detectHls(tabId, result.hlsManifestUrl, { pageUrl, frameUrl, source: 'youtube' })
-        return
-      }
+      hlsUrl = hlsUrl || result.hlsManifestUrl || null
       data = { ...data, formats: result.formats, adaptiveFormats: result.adaptiveFormats, isLive: data.isLive || result.isLive }
       for (const k of ['title', 'thumbnail', 'duration']) if (!base[k] && result[k]) base[k] = result[k]
       if (!base.pageTitle) base.pageTitle = base.title
     } else failure = error
   }
 
+  await addYoutubeFormats(tabId, data, base, failure, pageUrl)
+  const lookedUp = hlsUrl ? null : await hlsLookup
+  if (!(await store.getTab(tabId))?.media.some((m) => m.key === key)) return
+  const added = await addYoutubeManifests(tabId, base, { hlsUrl: hlsUrl || lookedUp, dashUrl: data.dashManifestUrl, pageUrl, frameUrl })
+  // A format list that could not be resolved is only worth showing when nothing else works.
+  if (added) await store.removeMedia(tabId, (m) => m.key === key && m.unsupported)
+}
+
+async function addYoutubeFormats(tabId, data, base, failure, pageUrl) {
   const usable = (f) => f.url && !f.otf && !f.drm
   const progressive = (data.formats || []).filter(usable)
   const adaptiveVideo = (data.adaptiveFormats || []).filter((f) => usable(f) && f.mimeType.startsWith('video/'))

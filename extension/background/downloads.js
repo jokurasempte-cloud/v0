@@ -143,7 +143,7 @@ async function resolveTitle(tabId, media, settings) {
       if (res?.result) return res.result
     } catch {}
   }
-  if (media.kind === 'youtube' && media.title) return media.title
+  if ((media.kind === 'youtube' || media.source === 'youtube') && media.title) return media.title
   const tab = await store.getTab(tabId)
   const pageTitle = cleanTitle(media.pageTitle || tab?.pageTitle || '', host)
   return pageTitle || media.title || fileNameFromUrl(media.url) || 'video'

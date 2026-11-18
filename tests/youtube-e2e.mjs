@@ -52,11 +52,14 @@ const playerId = /player\\?\/([\w-]+)\\?\//.exec(iframeApi)?.[1]
 if (!playerId) throw new Error('could not read current player id')
 const cipher = (itag) => `s=${encodeURIComponent(S_IN)}&sp=sig&url=${encodeURIComponent(`${origin}/videoplayback?itag=${itag}&c=WEB&expire=9999999999&n=${N_IN}`)}`
 const VIDEO_ID = 'mhTest00001'
+const HLS_URL = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
 const playerResponse = {
   playabilityStatus: { status: 'OK' },
   videoDetails: { videoId: VIDEO_ID, title: 'Media Hunter cipher test', lengthSeconds: '60', isLive: false, thumbnail: { thumbnails: [] } },
   streamingData: {
     expiresInSeconds: '21540',
+    // A Safari-style response also carries an HLS manifest; the panel must list it next to FMT.
+    hlsManifestUrl: HLS_URL,
     formats: [{ itag: 18, signatureCipher: cipher(18), mimeType: 'video/mp4; codecs="avc1.42001E, mp4a.40.2"', bitrate: 500000, width: 640, height: 360, qualityLabel: '360p', contentLength: String(statSync(FILES[18]).size) }],
     adaptiveFormats: [{ itag: 140, signatureCipher: cipher(140), mimeType: 'audio/mp4; codecs="mp4a.40.2"', bitrate: 128000, contentLength: String(statSync(FILES[140]).size), audioTrack: null }],
   },
@@ -106,7 +109,18 @@ try {
   await panel.click('#tos-accept')
   await panel.waitForSelector('#media-list li', { visible: true })
   await panel.click('#history-no').catch(() => {})
-  await sleep(300)
+  let hls
+  for (let i = 0; i < 40 && !hls; i++) {
+    hls = ((await swEval(async (id) => (await chrome.storage.session.get('tab:' + id))['tab:' + id]?.media || [], tabId)) || []).find((m) => m.key === 'yt-hls:' + VIDEO_ID)
+    if (!hls) await sleep(500)
+  }
+  console.log('youtube hls media:', hls && { title: hls.title, videoId: hls.videoId, variants: hls.variants?.map((v) => v.label) })
+  if (!hls?.variants?.length) fail('youtube HLS manifest not listed')
+  else if (hls.title !== playerResponse.videoDetails.title) fail('HLS entry title ' + hls.title)
+  await sleep(500)
+  const badges = await panel.$$eval('#media-list li', (lis) => lis.map((li) => li.querySelector('.meta .badge')?.textContent))
+  console.log('panel badges:', badges)
+  if (badges[0] !== 'FMT' || !badges.includes('HLS')) fail('expected FMT first and an HLS row, got ' + badges)
   await panel.screenshot({ path: `${shots}/youtube-panel.png`, fullPage: true })
   await panel.click('#media-list li .split button:first-child')
   await sleep(500)

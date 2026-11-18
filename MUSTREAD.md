@@ -2,6 +2,15 @@
 
 > **PROJE BİTTİ.** Temel eklenti (2. sohbet) + YouTube imza çözme (3. sohbet) tamamlandı, `v0/media-hunter-ui` branch'ine push edildi (PR #1). Yeni istek gelmedikçe yapılacak iş yok. YouTube bozulursa aşağıdaki "YouTube bakım" bölümüne bakın.
 
+## 4. sohbet: YouTube'da FMT + HLS (+ DASH) satırları (BİTTİ, branch `v0/youtube-fmt-hls`)
+
+Kullanıcı VDH gibi YouTube videosunda tüm etiketlerin her zaman çıkmasını istedi.
+- Panel etiketi `kind:'youtube'` → **FMT** (eskiden "YouTube"). Akıllı sıralamada FMT, HLS/DASH'in üstünde (`panel.js sortMedia`, rank 1.5).
+- `lib/ytresolve.js findHlsManifest`: ayrı Innertube (`user_agent: SAFARI_UA`, `enable_session_cache:false` — yoksa Safari UA önbellekten normal çözücüye sızar, `retrieve_player:false`), sırayla `WEB` (gövdede Safari userAgent = yt-dlp `web_safari`) ve `IOS`; `streaming_data.hls_manifest_url` döner. Offscreen mesajı `ytHls` (`offscreen/youtube.js findHls`), detector'da 30 sn zaman aşımı, FMT çözümüyle paralel başlar.
+- `detector.js onYoutube`: canlı yayında (`isLive` + manifest) sadece HLS/DASH; normalde FMT satırı + HLS (sayfanın `hlsManifestUrl`'i > çözücü sonucu > Safari araması) + varsa `dashManifestUrl` (hook artık yolluyor). Manifest satırları sabit anahtarlı (`yt-hls:<id>`, `yt-dash:<id>`), `videoId/title/thumbnail` taşır (`detectHls/detectDash` `extra` parametresi). FMT çözülemezse ve manifest satırı eklendiyse FMT hata satırı kaldırılır.
+- İndirme adı: `source==='youtube'` olan HLS/DASH da video başlığını kullanır.
+- Testler: `youtube-resolve.mjs` 1b (sahte player yanıtı, sadece WEB+Safari UA'ya HLS) geçti; `youtube-e2e.mjs` player yanıtına `hlsManifestUrl` eklendi, panelde `['FMT','HLS']` doğrulandı; tüm regresyonlar geçti. Gerçek YouTube'da Safari HLS araması bu sandbox'ta denenemedi (bot kontrolü); kullanıcı tarayıcısında HLS satırı çıkmazsa SW konsolunda `YouTube HLS lookup failed` ayrıntısına bakın, `HLS_CLIENTS`'e `/pot/<token>` ya da başka istemci eklemeyi deneyin.
+
 ## 3. sohbette yapılanlar: YouTube imza çözme (BİTTİ)
 
 **Mimari:**

@@ -1,6 +1,6 @@
 // YouTube stream resolution inside the offscreen document. YouTube.js is loaded lazily (it's large)
 // and its JavaScript evaluator is routed to the sandboxed iframe in sandbox/eval.html.
-import { resolveYoutube } from '../lib/ytresolve.js'
+import { resolveYoutube, findHlsManifest } from '../lib/ytresolve.js'
 
 let frame = null
 let frameReady = null
@@ -77,6 +77,19 @@ export function resolveVideo(req) {
   const p = (async () => {
     const { lib, cache } = await loadLib()
     return resolveYoutube(lib, req, { cache, log: (...a) => console.debug('[media-hunter][yt]', ...a) })
+  })().finally(() => inflight.delete(key))
+  inflight.set(key, p)
+  return p
+}
+
+export function findHls(req) {
+  const key = 'hls:' + req.videoId
+  if (inflight.has(key)) return inflight.get(key)
+  const p = (async () => {
+    const { lib, cache } = await loadLib()
+    const found = await findHlsManifest(lib, req, { cache })
+    console.debug('[media-hunter][yt] hls manifest via', found.client)
+    return found
   })().finally(() => inflight.delete(key))
   inflight.set(key, p)
   return p

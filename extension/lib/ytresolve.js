@@ -9,6 +9,45 @@
 
 export const FALLBACK_CLIENTS = ['WEB', 'MWEB', 'TV', 'WEB_EMBEDDED']
 
+// YouTube only hands an HLS manifest for regular (non-live) videos to Apple players; Chrome's web
+// player gets formats/SABR instead. A WEB player request that identifies as desktop Safari
+// (yt-dlp's "web_safari") and the iOS client both receive streamingData.hlsManifestUrl.
+export const SAFARI_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15,gzip(gfe)'
+export const HLS_CLIENTS = ['WEB', 'IOS']
+
+/**
+ * @param lib YouTube.js exports: { Innertube }
+ * @param req { videoId, poToken?, visitorData? }
+ * @param opts { fetch?, cache?, clients?: string[] }
+ * @returns { url, client }
+ */
+export async function findHlsManifest(lib, req, opts = {}) {
+  const fetchFn = opts.fetch || globalThis.fetch.bind(globalThis)
+  const yt = await lib.Innertube.create({
+    fetch: fetchFn,
+    cache: opts.cache,
+    // A cached session would carry this user agent into the regular resolver (and vice versa).
+    enable_session_cache: false,
+    retrieve_player: false,
+    generate_session_locally: true,
+    po_token: req.poToken || undefined,
+    visitor_data: req.visitorData || undefined,
+    user_agent: SAFARI_UA,
+  })
+  const reasons = []
+  for (const client of opts.clients || HLS_CLIENTS) {
+    try {
+      const info = await yt.getBasicInfo(req.videoId, { client })
+      const url = info.streaming_data?.hls_manifest_url
+      if (url) return { url, client }
+      reasons.push(`${client}:${info.playability_status?.status || 'no hls'}`)
+    } catch (e) {
+      reasons.push(`${client}:${e.message}`)
+    }
+  }
+  throw Object.assign(new Error('youtube_no_hls'), { detail: reasons.join(' | ') })
+}
+
 export function playerIdFromUrl(url) {
   return /\/s\/player\/([\w-]+)\//.exec(url || '')?.[1] || undefined
 }

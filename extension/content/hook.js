@@ -81,6 +81,7 @@
       isLive: !!d.isLive,
       playability: pr.playabilityStatus?.status || '',
       hlsManifestUrl: sd.hlsManifestUrl || null,
+      dashManifestUrl: sd.dashManifestUrl || null,
       formats: (sd.formats || []).map(pickFormat),
       adaptiveFormats: (sd.adaptiveFormats || []).map(pickFormat),
       playerUrl: playerUrl(),

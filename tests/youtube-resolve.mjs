@@ -6,7 +6,7 @@
 // Usage: node tests/youtube-resolve.mjs [videoId]   (needs: cd /tmp/ytjs && npm i youtubei.js@18.3.0)
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { resolveYoutube, playerIdFromUrl } from '../extension/lib/ytresolve.js'
+import { resolveYoutube, playerIdFromUrl, findHlsManifest } from '../extension/lib/ytresolve.js'
 
 const modules = process.env.YTJS_PATH || '/tmp/ytjs/node_modules'
 const require = createRequire(modules + '/noop.js')
@@ -42,6 +42,32 @@ if (page.source !== 'page') fail('expected page source')
 if (!u1.searchParams.get('sig') || u1.searchParams.get('sig') === s) fail('signature not transformed')
 if (u1.searchParams.get('n') === 'AbCdEfGhIjKlMnOp' || u2.searchParams.get('n') === 'AbCdEfGhIjKlMnOp') fail('n not transformed')
 if (u1.searchParams.get('n') !== u2.searchParams.get('n')) fail('n cache mismatch')
+
+// --- 1b. HLS manifest lookup (player requests answered locally) ----------------------------------
+// Like YouTube: only a WEB request identifying as Safari gets streamingData.hlsManifestUrl.
+const playerCalls = []
+const fakeHls = 'https://manifest.googlevideo.com/api/manifest/hls_variant/expire/1/id/test/file/index.m3u8'
+const mockFetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input.url
+  if (!url.includes('/youtubei/v1/player')) return fetch(input, init)
+  const body = JSON.parse(init?.body ?? (await input.clone().text()))
+  const client = body.context?.client || {}
+  playerCalls.push({ name: client.clientName, ua: client.userAgent || '' })
+  const safari = client.clientName === 'WEB' && /Version\/[\d.]+ Safari/.test(client.userAgent || '')
+  const pr = {
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: body.videoId, title: 'hls test', lengthSeconds: '10' },
+    streamingData: { expiresInSeconds: '21540', formats: [], adaptiveFormats: [], ...(safari ? { hlsManifestUrl: fakeHls } : {}) },
+  }
+  return new Response(JSON.stringify(pr), { status: 200, headers: { 'content-type': 'application/json' } })
+}
+try {
+  const found = await findHlsManifest(lib, { videoId: 'hlsTest0001' }, { fetch: mockFetch })
+  console.log('hls lookup:', found.client, found.url === fakeHls ? 'url ok' : found.url, '| player calls', JSON.stringify(playerCalls.map((c) => c.name + (/Safari/.test(c.ua) ? '/safari' : ''))))
+  if (found.url !== fakeHls || found.client !== 'WEB') fail('hls manifest lookup')
+} catch (e) {
+  fail('hls manifest lookup: ' + e.message + ' ' + (e.detail || '') + ' calls ' + JSON.stringify(playerCalls))
+}
 
 // --- 2. real video via Innertube fallback --------------------------------------------------------
 try {
