@@ -1,0 +1,410 @@
+import { parsePlaylist, isHlsText } from '../lib/hls.js'
+import { parseMpd, isMpdText } from '../lib/dash.js'
+import { uid, extFromUrl, fileNameFromUrl, hostOf, domainMatches, qualityLabel, VIDEO_EXTS, AUDIO_EXTS, SEGMENT_EXTS } from '../lib/util.js'
+import { getSettings } from '../lib/settings.js'
+import * as store from './store.js'
+import { ensureRefererRule, fetchText } from './net.js'
+
+const HLS_MIMES = ['application/vnd.apple.mpegurl', 'application/x-mpegurl', 'audio/mpegurl', 'audio/x-mpegurl', 'application/mpegurl', 'video/mpegurl', 'video/x-mpegurl']
+const DASH_MIMES = ['application/dash+xml', 'video/vnd.mpeg.dash.mpd']
+const IGNORED_HOSTS = ['googlevideo.com', 'doubleclick.net', 'googlesyndication.com', 'imasdk.googleapis.com']
+const inflight = new Set()
+
+function header(headers, name) {
+  const h = headers?.find((x) => x.name.toLowerCase() === name)
+  return h ? h.value : ''
+}
+
+function mimeToExt(mime) {
+  const map = {
+    'video/mp4': 'mp4', 'video/webm': 'webm', 'video/x-matroska': 'mkv', 'video/quicktime': 'mov', 'video/x-flv': 'flv',
+    'video/ogg': 'ogv', 'video/3gpp': '3gp', 'video/x-msvideo': 'avi', 'video/x-ms-wmv': 'wmv', 'video/mpeg': 'mpg',
+    'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg',
+    'audio/opus': 'opus', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/flac': 'flac', 'audio/webm': 'weba',
+  }
+  return map[mime] || ''
+}
+
+export function classify({ url, mime, ext, size, status, contentRange }) {
+  mime = (mime || '').split(';')[0].trim().toLowerCase()
+  if (HLS_MIMES.includes(mime) || ext === 'm3u8') return { kind: 'hls' }
+  if (DASH_MIMES.includes(mime) || ext === 'mpd') return { kind: 'dash' }
+  if (mime === 'video/mp2t' || mime === 'video/iso.segment' || SEGMENT_EXTS.includes(ext)) return null
+  if (/[?&](range|bytestart|byterange)=/i.test(url) || /\/(seg|chunk|frag(ment)?)[-_]?\d+/i.test(url)) return null
+  let total = size
+  if (status === 206 && contentRange) {
+    const m = /bytes (\d+)-\d+\/(\d+)/.exec(contentRange)
+    if (m && parseInt(m[1], 10) > 0) return null
+    if (m) total = parseInt(m[2], 10)
+  }
+  const isVideo = mime.startsWith('video/') || VIDEO_EXTS.includes(ext)
+  const isAudio = mime.startsWith('audio/') || AUDIO_EXTS.includes(ext)
+  if (!isVideo && !isAudio) return null
+  if (mime && !mime.startsWith('video/') && !mime.startsWith('audio/') && !['application/octet-stream', 'binary/octet-stream', 'application/mp4', 'application/x-mpegurl'].includes(mime)) return null
+  return { kind: 'file', audioOnly: !isVideo && isAudio, ext: ext || mimeToExt(mime) || (isAudio ? 'mp3' : 'mp4'), size: total || 0, mime }
+}
+
+async function allowed(url, tabId) {
+  const settings = await getSettings()
+  const host = hostOf(url)
+  if (IGNORED_HOSTS.some((h) => domainMatches(host, h))) return null
+  if (settings.ignoredDomains.some((d) => domainMatches(host, d))) return null
+  if (tabId >= 0) {
+    const tab = await store.getTab(tabId)
+    const pageHost = hostOf(tab?.pageUrl || '')
+    if (pageHost && settings.ignoredDomains.some((d) => domainMatches(pageHost, d))) return null
+  }
+  return settings
+}
+
+async function pageUrlOf(tabId, fallback) {
+  const t = await store.getTab(tabId)
+  if (t?.pageUrl) return t.pageUrl
+  try {
+    const tab = await chrome.tabs.get(tabId)
+    if (tab?.url) {
+      await store.setPageInfo(tabId, { pageUrl: tab.url, pageTitle: tab.title })
+      return tab.url
+    }
+  } catch {}
+  return fallback || ''
+}
+
+export async function onHeadersReceived(details) {
+  if (details.tabId < 0 || details.method !== 'GET') return
+  if (details.statusCode >= 400 || (details.statusCode >= 300 && details.statusCode < 400)) return
+  const url = details.url
+  if (!/^https?:/.test(url)) return
+  const mime = header(details.responseHeaders, 'content-type')
+  const size = parseInt(header(details.responseHeaders, 'content-length') || '0', 10)
+  const c = classify({ url, mime, ext: extFromUrl(url), size, status: details.statusCode, contentRange: header(details.responseHeaders, 'content-range') })
+  if (!c) return
+  const settings = await allowed(url, details.tabId)
+  if (!settings) return
+  const pageUrl = await pageUrlOf(details.tabId, details.documentUrl || details.initiator)
+  await ensureRefererRule(url, pageUrl)
+
+  if (c.kind === 'hls') return detectHls(details.tabId, url, { pageUrl, frameUrl: details.documentUrl })
+  if (c.kind === 'dash') return detectDash(details.tabId, url, { pageUrl, frameUrl: details.documentUrl })
+  if (c.audioOnly && !settings.includeAudioFiles) return
+  if (c.size && c.size < settings.minSizeKB * 1024) return
+  const tab = await store.getTab(details.tabId)
+  if (c.audioOnly && tab?.media.some((m) => m.kind === 'hls' || m.kind === 'dash')) return
+  await store.upsertMedia(details.tabId, {
+    id: uid('m'),
+    key: store.stripQuery(url) + '|' + c.size,
+    kind: 'file',
+    source: 'network',
+    url,
+    pageUrl,
+    frameUrl: details.documentUrl || '',
+    title: fileNameFromUrl(url),
+    mime: c.mime,
+    ext: c.ext,
+    size: c.size,
+    audioOnly: c.audioOnly,
+    detectedAt: Date.now(),
+  })
+}
+
+export async function detectHls(tabId, url, { pageUrl, frameUrl, text, source = 'network' } = {}) {
+  const flightKey = tabId + '|' + url
+  if (!text && inflight.has(flightKey)) return
+  if (!text && (await store.isChildUrl(tabId, url))) return
+  const tab = await store.getTab(tabId)
+  if (!text && tab?.media.some((m) => m.key === store.stripQuery(url) && m.kind === 'hls')) return
+  inflight.add(flightKey)
+  try {
+    const body = text ?? (await fetchText(url))
+    if (!isHlsText(body)) return
+    const pl = parsePlaylist(body, url)
+    const entry = {
+      id: uid('m'),
+      key: text ? 'blob:' + hashString(body) : store.stripQuery(url),
+      kind: 'hls',
+      source,
+      url,
+      pageUrl,
+      frameUrl: frameUrl || '',
+      title: fileNameFromUrl(url),
+      ext: 'mp4',
+      detectedAt: Date.now(),
+      playlistText: text && body.length < 400000 ? body : undefined,
+    }
+    if (pl.type === 'master') {
+      if (!pl.variants.length) return
+      await store.addChildUrls(tabId, [...pl.variants.map((v) => v.url), ...pl.media.filter((m) => m.url).map((m) => m.url)])
+      entry.hlsType = 'master'
+      entry.drm = pl.drm
+      entry.variants = pl.variants.map((v, i) => ({
+        id: 'v' + i,
+        url: v.url,
+        width: v.width,
+        height: v.height,
+        bandwidth: v.bandwidth,
+        codecs: v.codecs,
+        audioGroup: v.audioGroup,
+        subtitleGroup: v.subtitleGroup,
+        label: qualityLabel(v.height, v.width) || (v.bandwidth ? Math.round(v.bandwidth / 1000) + ' kbps' : 'auto'),
+        audioOnly: !v.height && /mp4a|ac-3|ec-3|opus/.test(v.codecs) && !/avc|hvc|hev|vp|av01/.test(v.codecs),
+      }))
+      entry.audioTracks = pl.media
+        .filter((m) => m.type === 'AUDIO' && m.url)
+        .map((m, i) => ({ id: 'a' + i, url: m.url, lang: m.lang, name: m.name, groupId: m.groupId, isDefault: m.isDefault, original: /main|original/i.test(m.characteristics) || m.isDefault }))
+      entry.subtitles = pl.media
+        .filter((m) => m.type === 'SUBTITLES' && m.url)
+        .map((m, i) => ({ id: 's' + i, url: m.url, lang: m.lang, name: m.name, groupId: m.groupId, format: 'hls-vtt' }))
+      const top = entry.variants[0]
+      entry.width = top.width
+      entry.height = top.height
+      entry.audioOnly = entry.variants.every((v) => v.audioOnly)
+      try {
+        const child = parsePlaylist(await fetchText(entry.variants[entry.variants.length - 1].url), entry.variants[entry.variants.length - 1].url)
+        if (child.type === 'media') {
+          entry.duration = child.duration
+          entry.live = child.live
+          entry.drm = entry.drm || child.drm
+          entry.size = top.bandwidth && !child.live ? Math.round((top.bandwidth * child.duration) / 8) : 0
+          entry.sizeApprox = true
+        }
+      } catch {}
+    } else {
+      if (!pl.segments.length) return
+      entry.hlsType = 'media'
+      entry.drm = pl.drm
+      entry.duration = pl.duration
+      entry.live = pl.live
+      entry.variants = [{ id: 'v0', url, label: 'auto' }]
+      const audioish = pl.segments.every((s) => /\.(aac|mp3|m4a|ac3)(\?|$)/i.test(s.url))
+      entry.audioOnly = audioish
+      if (tab?.media.some((m) => m.kind === 'hls' && m.hlsType === 'master')) return
+    }
+    await store.upsertMedia(tabId, entry)
+  } catch (e) {
+    console.debug('[media-hunter] hls detect failed', url, e?.message)
+  } finally {
+    inflight.delete(flightKey)
+  }
+}
+
+export async function detectDash(tabId, url, { pageUrl, frameUrl, text, source = 'network' } = {}) {
+  const flightKey = tabId + '|' + url
+  if (!text && inflight.has(flightKey)) return
+  const tab = await store.getTab(tabId)
+  if (!text && tab?.media.some((m) => m.key === store.stripQuery(url) && m.kind === 'dash')) return
+  inflight.add(flightKey)
+  try {
+    const body = text ?? (await fetchText(url))
+    if (!isMpdText(body)) return
+    const mpd = parseMpd(body, url)
+    if (!mpd.video.length && !mpd.audio.length) return
+    const seen = new Set()
+    const variants = []
+    for (const r of mpd.video) {
+      const k = `${r.height}|${r.container}|${r.codecs.split('.')[0]}`
+      if (seen.has(k)) continue
+      seen.add(k)
+      variants.push({
+        id: 'r:' + r.id,
+        repId: r.id,
+        width: r.width,
+        height: r.height,
+        bandwidth: r.bandwidth,
+        codecs: r.codecs,
+        container: r.container,
+        label: (qualityLabel(r.height, r.width) || 'video') + (r.container === 'webm' ? ' webm' : ''),
+      })
+    }
+    const audioByLang = new Map()
+    for (const r of mpd.audio) {
+      const k = (r.lang || 'und') + '|' + r.container
+      const prev = audioByLang.get(k)
+      if (!prev || r.bandwidth > prev.bandwidth) audioByLang.set(k, r)
+    }
+    const audioTracks = [...audioByLang.values()].map((r) => ({
+      id: 'r:' + r.id,
+      repId: r.id,
+      lang: r.lang,
+      name: r.label || r.lang || 'audio',
+      bandwidth: r.bandwidth,
+      container: r.container,
+      original: r.roleMain,
+      isDefault: r.roleMain,
+    }))
+    const subtitles = mpd.text
+      .filter((r) => r.segments.length === 1 && r.segments[0].whole)
+      .map((r) => ({ id: 'r:' + r.id, url: r.segments[0].url, lang: r.lang, name: r.label || r.lang, format: /vtt/i.test(r.mimeType + r.codecs) ? 'vtt' : 'ttml' }))
+
+    const audioOnly = !variants.length
+    if (audioOnly) {
+      for (const a of audioTracks) variants.push({ id: a.id, repId: a.repId, bandwidth: a.bandwidth, label: `${a.name} ${Math.round(a.bandwidth / 1000)} kbps`, audioOnly: true, container: a.container })
+    }
+    const top = variants[0]
+    const audioBw = audioTracks[0]?.bandwidth || 0
+    await store.upsertMedia(tabId, {
+      id: uid('m'),
+      key: text ? 'blob:' + hashString(body) : store.stripQuery(url),
+      kind: 'dash',
+      source,
+      url,
+      pageUrl,
+      frameUrl: frameUrl || '',
+      title: fileNameFromUrl(url),
+      ext: top.container === 'webm' ? 'webm' : 'mp4',
+      drm: mpd.drm,
+      live: mpd.live,
+      duration: mpd.duration,
+      width: top.width,
+      height: top.height,
+      size: !mpd.live && mpd.duration ? Math.round(((top.bandwidth + (audioOnly ? 0 : audioBw)) * mpd.duration) / 8) : 0,
+      sizeApprox: true,
+      variants,
+      audioTracks: audioOnly ? [] : audioTracks,
+      subtitles,
+      audioOnly,
+      detectedAt: Date.now(),
+      manifestText: text && body.length < 400000 ? body : undefined,
+    })
+  } catch (e) {
+    console.debug('[media-hunter] dash detect failed', url, e?.message)
+  } finally {
+    inflight.delete(flightKey)
+  }
+}
+
+export function hashString(s) {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return (h >>> 0).toString(36)
+}
+
+export async function onDomMedia(tabId, frameUrl, payload) {
+  const settings = await getSettings()
+  if (!settings.detectDom) return
+  if (payload.page) await store.setPageInfo(tabId, payload.page.isTop ? payload.page : { thumbnail: payload.page.thumbnail })
+  const pageUrl = await pageUrlOf(tabId, frameUrl)
+  for (const item of payload.items || []) {
+    const url = item.url
+    if (!/^https?:/.test(url)) continue
+    if (!(await allowed(url, tabId))) continue
+    const ext = extFromUrl(url)
+    if (ext === 'm3u8') {
+      await detectHls(tabId, url, { pageUrl, frameUrl, source: 'dom' })
+      continue
+    }
+    if (ext === 'mpd') {
+      await detectDash(tabId, url, { pageUrl, frameUrl, source: 'dom' })
+      continue
+    }
+    await ensureRefererRule(url, pageUrl)
+    const tab = await store.getTab(tabId)
+    const existing = tab?.media.find((m) => m.kind === 'file' && store.stripQuery(m.url) === store.stripQuery(url))
+    if (existing) {
+      await store.upsertMedia(tabId, { key: existing.key, thumbnail: item.poster, duration: item.duration, width: item.width, height: item.height })
+      continue
+    }
+    const audioOnly = item.tag === 'audio' || AUDIO_EXTS.includes(ext)
+    if (audioOnly && !settings.includeAudioFiles) continue
+    await store.upsertMedia(tabId, {
+      id: uid('m'),
+      key: store.stripQuery(url) + '|dom',
+      kind: 'file',
+      source: 'dom',
+      url,
+      pageUrl,
+      frameUrl,
+      title: item.title || fileNameFromUrl(url),
+      ext: ext || (audioOnly ? 'mp3' : 'mp4'),
+      thumbnail: item.poster,
+      duration: item.duration,
+      width: item.width,
+      height: item.height,
+      audioOnly,
+      detectedAt: Date.now(),
+    })
+  }
+  for (const track of payload.tracks || []) {
+    const tab = await store.getTab(tabId)
+    if (!tab) continue
+    for (const m of tab.media.filter((x) => x.kind === 'file' && x.source === 'dom' && x.url === track.mediaUrl)) {
+      const subs = m.subtitles || []
+      if (subs.some((s) => s.url === track.url)) continue
+      await store.upsertMedia(tabId, { key: m.key, subtitles: [...subs, { id: 's' + subs.length, url: track.url, lang: track.lang, name: track.label || track.lang, format: 'vtt' }] })
+    }
+  }
+}
+
+export async function onPlaylistText(tabId, frameUrl, { text, baseUrl }) {
+  const settings = await getSettings()
+  if (!settings.detectBlobPlaylists) return
+  const pageUrl = await pageUrlOf(tabId, frameUrl)
+  if (isHlsText(text)) return detectHls(tabId, baseUrl || pageUrl, { pageUrl, frameUrl, text, source: 'blob' })
+  if (isMpdText(text)) return detectDash(tabId, baseUrl || pageUrl, { pageUrl, frameUrl, text, source: 'blob' })
+}
+
+export async function onYoutube(tabId, frameUrl, data) {
+  if (!data?.videoId) return
+  const pageUrl = await pageUrlOf(tabId, frameUrl)
+  if (data.hlsManifestUrl) {
+    await detectHls(tabId, data.hlsManifestUrl, { pageUrl, frameUrl, source: 'youtube' })
+    return
+  }
+  const progressive = (data.formats || []).filter((f) => f.url)
+  const adaptiveVideo = (data.adaptiveFormats || []).filter((f) => f.url && f.mimeType.startsWith('video/'))
+  const adaptiveAudio = (data.adaptiveFormats || []).filter((f) => f.url && f.mimeType.startsWith('audio/'))
+  const variants = []
+  for (const f of adaptiveVideo) {
+    const container = f.mimeType.includes('webm') ? 'webm' : 'mp4'
+    variants.push({ id: 'y' + f.itag, url: f.url, width: f.width, height: f.height, bandwidth: f.bitrate, size: +f.contentLength || 0, codecs: f.mimeType, container, label: (f.qualityLabel || qualityLabel(f.height)) + (container === 'webm' ? ' webm' : ''), adaptive: true })
+  }
+  for (const f of progressive) {
+    variants.push({ id: 'y' + f.itag, url: f.url, width: f.width, height: f.height, bandwidth: f.bitrate, size: +f.contentLength || 0, codecs: f.mimeType, container: f.mimeType.includes('webm') ? 'webm' : 'mp4', label: (f.qualityLabel || qualityLabel(f.height)) + ' (A+V)', adaptive: false })
+  }
+  const audioTracks = adaptiveAudio.map((f) => ({
+    id: 'y' + f.itag,
+    url: f.url,
+    lang: f.audioTrack?.id?.split('.')[0] || '',
+    name: f.audioTrack?.displayName || `${f.mimeType.includes('webm') ? 'opus' : 'aac'} ${Math.round((f.bitrate || 0) / 1000)} kbps`,
+    bandwidth: f.bitrate,
+    size: +f.contentLength || 0,
+    container: f.mimeType.includes('webm') ? 'webm' : 'mp4',
+    original: !!f.audioTrack?.audioIsDefault,
+    isDefault: !!f.audioTrack?.audioIsDefault,
+  }))
+  audioTracks.sort((a, b) => (a.container === 'mp4' ? -1 : 1) - (b.container === 'mp4' ? -1 : 1) || b.bandwidth - a.bandwidth)
+  variants.sort((a, b) => (b.height || 0) - (a.height || 0) || (a.container === 'mp4' ? -1 : 1) - (b.container === 'mp4' ? -1 : 1))
+  for (const v of [...variants, ...audioTracks]) await ensureRefererRule(v.url, pageUrl)
+  await store.removeMedia(tabId, (m) => m.source === 'youtube' && m.videoId !== data.videoId)
+  if (!variants.length && !audioTracks.length) {
+    await store.upsertMedia(tabId, {
+      id: uid('m'), key: 'yt:' + data.videoId, kind: 'youtube', source: 'youtube', videoId: data.videoId, url: pageUrl, pageUrl,
+      title: data.title, thumbnail: data.thumbnail, duration: data.duration, unsupported: true, detectedAt: Date.now(),
+    })
+    return
+  }
+  const top = variants[0]
+  await store.upsertMedia(tabId, {
+    id: uid('m'),
+    key: 'yt:' + data.videoId,
+    kind: 'youtube',
+    source: 'youtube',
+    videoId: data.videoId,
+    url: pageUrl,
+    pageUrl,
+    title: data.title,
+    pageTitle: data.title,
+    thumbnail: data.thumbnail,
+    duration: data.duration,
+    width: top?.width,
+    height: top?.height,
+    size: (top?.size || 0) + (top?.adaptive ? audioTracks[0]?.size || 0 : 0),
+    ext: 'mp4',
+    variants,
+    audioTracks,
+    live: !!data.isLive,
+    detectedAt: Date.now(),
+  })
+}
