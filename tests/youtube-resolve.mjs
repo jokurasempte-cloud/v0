@@ -44,27 +44,37 @@ if (u1.searchParams.get('n') === 'AbCdEfGhIjKlMnOp' || u2.searchParams.get('n') 
 if (u1.searchParams.get('n') !== u2.searchParams.get('n')) fail('n cache mismatch')
 
 // --- 1b. HLS manifest lookup (player requests answered locally) ----------------------------------
-// Like YouTube: only a WEB request identifying as Safari gets streamingData.hlsManifestUrl.
+// Scenario: VISIONOS returns a manifest URL that 403s, ANDROID_VR returns none, IOS returns a working
+// one. App clients must be asked anonymously (not with the page's visitor data); WEB is never reached.
 const playerCalls = []
-const fakeHls = 'https://manifest.googlevideo.com/api/manifest/hls_variant/expire/1/id/test/file/index.m3u8'
+const hlsBase = 'https://manifest.googlevideo.com/api/manifest/hls_variant/expire/1/id/test/'
+const deadHls = hlsBase + 'dead/index.m3u8'
+const fakeHls = hlsBase + 'file/index.m3u8'
+const masterText = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360\nhttps://manifest.googlevideo.com/v360.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720\nhttps://manifest.googlevideo.com/v720.m3u8\n'
+const hlsFor = { VISIONOS: deadHls, IOS: fakeHls }
 const mockFetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input.url
+  if (url === deadHls) return new Response('denied', { status: 403 })
+  if (url === fakeHls) return new Response(masterText, { status: 200 })
   if (!url.includes('/youtubei/v1/player')) return fetch(input, init)
   const body = JSON.parse(init?.body ?? (await input.clone().text()))
   const client = body.context?.client || {}
-  playerCalls.push({ name: client.clientName, ua: client.userAgent || '' })
-  const safari = client.clientName === 'WEB' && /Version\/[\d.]+ Safari/.test(client.userAgent || '')
+  playerCalls.push({ name: client.clientName, visitorData: client.visitorData || '' })
+  const hls = hlsFor[client.clientName]
   const pr = {
     playabilityStatus: { status: 'OK' },
     videoDetails: { videoId: body.videoId, title: 'hls test', lengthSeconds: '10' },
-    streamingData: { expiresInSeconds: '21540', formats: [], adaptiveFormats: [], ...(safari ? { hlsManifestUrl: fakeHls } : {}) },
+    streamingData: { expiresInSeconds: '21540', formats: [], adaptiveFormats: [], ...(hls ? { hlsManifestUrl: hls } : {}) },
   }
   return new Response(JSON.stringify(pr), { status: 200, headers: { 'content-type': 'application/json' } })
 }
 try {
-  const found = await findHlsManifest(lib, { videoId: 'hlsTest0001' }, { fetch: mockFetch })
-  console.log('hls lookup:', found.client, found.url === fakeHls ? 'url ok' : found.url, '| player calls', JSON.stringify(playerCalls.map((c) => c.name + (/Safari/.test(c.ua) ? '/safari' : ''))))
-  if (found.url !== fakeHls || found.client !== 'WEB') fail('hls manifest lookup')
+  const found = await findHlsManifest(lib, { videoId: 'hlsTest0001', visitorData: 'PAGE_VISITOR' }, { fetch: mockFetch })
+  const names = playerCalls.map((c) => c.name)
+  console.log('hls lookup:', found.client, found.url === fakeHls ? 'url ok' : found.url, 'variants', found.variants, '| player calls', JSON.stringify(names))
+  if (found.url !== fakeHls || found.client !== 'IOS' || found.variants !== 2) fail('hls manifest lookup')
+  if (JSON.stringify(names) !== JSON.stringify(['VISIONOS', 'ANDROID_VR', 'IOS'])) fail('hls client order ' + JSON.stringify(names))
+  if (playerCalls.some((c) => c.visitorData === 'PAGE_VISITOR')) fail('app clients must not send the page visitor data')
 } catch (e) {
   fail('hls manifest lookup: ' + e.message + ' ' + (e.detail || '') + ' calls ' + JSON.stringify(playerCalls))
 }

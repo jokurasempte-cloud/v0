@@ -1,6 +1,21 @@
 # MUSTREAD — Media Hunter tarayıcı eklentisi
 
-> **PROJE BİTTİ.** Temel eklenti (2. sohbet) + YouTube imza çözme (3. sohbet) tamamlandı, `v0/media-hunter-ui` branch'ine push edildi (PR #1). Yeni istek gelmedikçe yapılacak iş yok. YouTube bozulursa aşağıdaki "YouTube bakım" bölümüne bakın.
+> **PROJE BİTTİ (tek açık nokta: 5. sohbetin testi çalıştırılamadı, aşağıya bakın).** Temel eklenti (2. sohbet) + YouTube imza çözme (3. sohbet) tamamlandı, `v0/media-hunter-ui` branch'ine push edildi (PR #1). YouTube bozulursa aşağıdaki "YouTube bakım" bölümüne bakın.
+
+## 5. sohbet: YouTube HLS satırı VDH'deki gibi (KOD BİTTİ, TEST ÇALIŞTIRILMADI — branch `v0/youtube-fmt-hls`)
+
+Kullanıcı: "VDH Edge'de YouTube'da HLS satırını nasıl getiriyor" → inceleme, sonra "Yap".
+
+**VDH 10.7.1.2 incelemesi** (`/tmp/ext/src/injected/youtube.js`, sadece inceleme, kod kopyalanmadı):
+- İstemci listesi uzaktan gelir: `https://files.downloadhelper.net/5/ruleset-stable-<tarayıcı>.json` (`microsoft`/`google` var, `mozilla` = Firefox; `edge`/`chrome` 404). `behaviours.gyt_scanner.media_scan_configuration` Edge için: `VISIONOS`, `ANDROID_VR`, `IOS` (hepsi `no_cookies_no_vdata`), sonra `MWEB`, `WEB` (`cookies`). `player_id` boş.
+- Sayfaya (MAIN world) enjekte, `window.fetch` ile her istemci için ayrı `Innertube.create({retrieve_player:true, enable_session_cache:false})` + `getInfo(id,{client})`. `streaming_data.hls_manifest_url` varsa master m3u8'i indirip ayrıştırır; ayrıştırma başarılıysa `m3u8_playlist` medyası (`media_hash_<videoId+"hls">`). IOS'un FMT listesi kullanılmaz, HLS'i kullanılır. Daha çok varyantlı HLS seçilir.
+
+**Bizde yapılan değişiklikler:**
+- `extension/lib/ytresolve.js`: `HLS_CLIENTS = ['VISIONOS','ANDROID_VR','IOS','WEB']`. Uygulama istemcileri anonim oturumla (po_token/visitor_data YOK), sadece `WEB`/`MWEB` (`HLS_IDENTITY_CLIENTS`) sayfanın po_token + visitor_data'sı ile. Oturumlar istemci türüne göre tembel oluşturulup paylaşılıyor, `retrieve_player: true`, `user_agent: SAFARI_UA`, `enable_session_cache:false`. Yeni `checkHlsManifest(fetch,url)`: m3u8'i indirir, `#EXTM3U` + en az bir `#EXT-X-STREAM-INF`/`#EXTINF` ister; geçersizse sıradaki istemciye geçer. Dönüş `{url, client, variants}`.
+- `extension/background/detector.js onYoutube`: sayfanın ya da çözücünün `hlsManifestUrl`'i `yt-hls:<id>` satırı üretmezse (403/boş), `lookupHlsInOffscreen` sonucu (zaten başlamışsa onu bekler, yoksa başlatır) ile ikinci deneme yapılır.
+- `tests/youtube-resolve.mjs` 1b: sahte senaryo — VISIONOS 403 veren manifest, ANDROID_VR HLS yok, IOS geçerli 2 varyantlı master. Beklenen: `client==='IOS'`, `variants===2`, çağrı sırası `['VISIONOS','ANDROID_VR','IOS']`, uygulama istemcileri `PAGE_VISITOR` visitorData'sını göndermemeli.
+
+**YARIM KALAN:** kredi koruması Bash'i engellediği için test çalıştırılamadı. Sıradaki adım: `node tests/youtube-resolve.mjs` (gerekirse `mkdir -p /tmp/ytjs && cd /tmp/ytjs && npm init -y && npm i youtubei.js@18.3.0`), sonra tam test sırası (aşağıda "Tam sıra"). Olası kırılma: `getBasicInfo(id,{client:'VISIONOS'})` vendor YouTube.js 18.3.0'da adı farklıysa hata `detail`'de görünür; mock'ta `context.client.clientName` farklı gelirse test sırası beklentisini güncelleyin. Gerçek YouTube'da kullanıcı tarayıcısında HLS satırı çıkmazsa offscreen konsolunda `[media-hunter][yt] hls manifest via <client>` ve SW konsolunda `YouTube HLS lookup failed <detail>` bakın. ZIP (`/vercel/share/artifacts/media-hunter.zip`) bu değişiklikle yeniden üretilmedi.
 
 ## 4. sohbet: YouTube'da FMT + HLS (+ DASH) satırları (BİTTİ, branch `v0/youtube-fmt-hls`)
 

@@ -9,38 +9,68 @@
 
 export const FALLBACK_CLIENTS = ['WEB', 'MWEB', 'TV', 'WEB_EMBEDDED']
 
-// YouTube only hands an HLS manifest for regular (non-live) videos to Apple players; Chrome's web
-// player gets formats/SABR instead. A WEB player request that identifies as desktop Safari
-// (yt-dlp's "web_safari") and the iOS client both receive streamingData.hlsManifestUrl.
+// YouTube only hands an HLS manifest for regular (non-live) videos to Apple-style players; Chrome's
+// web player gets formats/SABR instead. Like Video DownloadHelper, the app clients are asked first
+// as an anonymous session (no cookies, no visitor data, no PO token); a WEB request identifying as
+// desktop Safari (yt-dlp's "web_safari") with the page's identity is the last resort.
 export const SAFARI_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15,gzip(gfe)'
-export const HLS_CLIENTS = ['WEB', 'IOS']
+export const HLS_CLIENTS = ['VISIONOS', 'ANDROID_VR', 'IOS', 'WEB']
+const HLS_IDENTITY_CLIENTS = new Set(['WEB', 'MWEB'])
+
+// A manifest URL is only useful when it serves a playlist with at least one variant or segment.
+export async function checkHlsManifest(fetchFn, url) {
+  try {
+    const res = await fetchFn(url, { cache: 'no-store' })
+    if (!res.ok) return { ok: false, reason: 'http ' + res.status }
+    const text = await res.text()
+    if (!text.trimStart().startsWith('#EXTM3U')) return { ok: false, reason: 'not m3u8' }
+    const variants = (text.match(/#EXT-X-STREAM-INF/g) || []).length
+    if (!variants && !text.includes('#EXTINF')) return { ok: false, reason: 'empty playlist' }
+    return { ok: true, variants }
+  } catch (e) {
+    return { ok: false, reason: e.message }
+  }
+}
 
 /**
  * @param lib YouTube.js exports: { Innertube }
  * @param req { videoId, poToken?, visitorData? }
  * @param opts { fetch?, cache?, clients?: string[] }
- * @returns { url, client }
+ * @returns { url, client, variants }
  */
 export async function findHlsManifest(lib, req, opts = {}) {
   const fetchFn = opts.fetch || globalThis.fetch.bind(globalThis)
-  const yt = await lib.Innertube.create({
-    fetch: fetchFn,
-    cache: opts.cache,
-    // A cached session would carry this user agent into the regular resolver (and vice versa).
-    enable_session_cache: false,
-    retrieve_player: false,
-    generate_session_locally: true,
-    po_token: req.poToken || undefined,
-    visitor_data: req.visitorData || undefined,
-    user_agent: SAFARI_UA,
-  })
+  const sessions = new Map()
+  const session = (identity) => {
+    if (!sessions.has(identity)) {
+      const p = lib.Innertube.create({
+        fetch: fetchFn,
+        cache: opts.cache,
+        // A cached session would carry this identity / user agent into the regular resolver.
+        enable_session_cache: false,
+        retrieve_player: true,
+        generate_session_locally: true,
+        user_agent: SAFARI_UA,
+        ...(identity ? { po_token: req.poToken || undefined, visitor_data: req.visitorData || undefined } : {}),
+      })
+      p.catch(() => sessions.delete(identity))
+      sessions.set(identity, p)
+    }
+    return sessions.get(identity)
+  }
   const reasons = []
   for (const client of opts.clients || HLS_CLIENTS) {
     try {
+      const yt = await session(HLS_IDENTITY_CLIENTS.has(client))
       const info = await yt.getBasicInfo(req.videoId, { client })
       const url = info.streaming_data?.hls_manifest_url
-      if (url) return { url, client }
-      reasons.push(`${client}:${info.playability_status?.status || 'no hls'}`)
+      if (!url) {
+        reasons.push(`${client}:${info.playability_status?.status || 'no hls'}`)
+        continue
+      }
+      const check = await checkHlsManifest(fetchFn, url)
+      if (check.ok) return { url, client, variants: check.variants }
+      reasons.push(`${client}:manifest ${check.reason}`)
     } catch (e) {
       reasons.push(`${client}:${e.message}`)
     }

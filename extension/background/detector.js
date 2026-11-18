@@ -459,9 +459,17 @@ export async function onYoutube(tabId, frameUrl, data) {
   }
 
   await addYoutubeFormats(tabId, data, base, failure, pageUrl)
-  const lookedUp = hlsUrl ? null : await hlsLookup
+  const firstHls = hlsUrl || (await hlsLookup)
   if (!(await store.getTab(tabId))?.media.some((m) => m.key === key)) return
-  const added = await addYoutubeManifests(tabId, base, { hlsUrl: hlsUrl || lookedUp, dashUrl: data.dashManifestUrl, pageUrl, frameUrl })
+  let added = await addYoutubeManifests(tabId, base, { hlsUrl: firstHls, dashUrl: data.dashManifestUrl, pageUrl, frameUrl })
+  // The page's / resolver's manifest URL can be unusable (403, empty); ask the HLS clients instead.
+  const hasHls = async () => (await store.getTab(tabId))?.media.some((m) => m.key === 'yt-hls:' + data.videoId)
+  if (hlsUrl && settings.youtubeDecipher !== false && !(await hasHls())) {
+    const lookedUp = await (hlsLookup || lookupHlsInOffscreen(data))
+    if (lookedUp && lookedUp !== hlsUrl && (await store.getTab(tabId))?.media.some((m) => m.key === key)) {
+      added = (await addYoutubeManifests(tabId, base, { hlsUrl: lookedUp, pageUrl, frameUrl })) || added
+    }
+  }
   // A format list that could not be resolved is only worth showing when nothing else works.
   if (added) await store.removeMedia(tabId, (m) => m.key === key && m.unsupported)
 }
