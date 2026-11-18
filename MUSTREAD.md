@@ -1,8 +1,36 @@
 # MUSTREAD — Media Hunter tarayıcı eklentisi
 
-> **PROJE BİTMEDİ.** Temel eklenti bitti (2. sohbet, PR #1). Kullanıcı 3. istek olarak **şifreli imzalı YouTube videolarının indirilmesini** istedi; kredi sınırı yaklaştığı için kod YAZILMADI. Aşağıdaki "YENİ İŞ: YouTube imza çözme" planından başlayın.
+> **PROJE BİTTİ.** Temel eklenti (2. sohbet) + YouTube imza çözme (3. sohbet) tamamlandı, `v0/media-hunter-ui` branch'ine push edildi (PR #1). Yeni istek gelmedikçe yapılacak iş yok. YouTube bozulursa aşağıdaki "YouTube bakım" bölümüne bakın.
 
-## YENİ İŞ: YouTube imza çözme (signatureCipher / n-sig / PO token)
+## 3. sohbette yapılanlar: YouTube imza çözme (BİTTİ)
+
+**Mimari:**
+- `content/hook.js` (MAIN world, youtube.com): player response'tan formatları `signatureCipher`, `isDrc`, `otf` (FORMAT_STREAM_TYPE_OTF), `drm` ile birlikte alır; ayrıca `playerUrl` (`ytcfg PLAYER_JS_URL` ya da `script[src*=/s/player/]`), `visitorData` ve sayfanın `/youtubei/v1/player` istek gövdesindeki `serviceIntegrityDimensions.poToken`'ı (videoId'ye bağlı) yollar. Gövde, orijinal fetch Request'i tüketmeden ÖNCE okunuyor.
+- `background/detector.js` `onYoutube`: `settings.youtubeDecipher` açıksa önce `resolving: true` yer tutucu medya ekler, `sendToOffscreen({type:'ytResolve', request})` (60 sn zaman aşımı), sonuçla `variants/audioTracks` kurar; `resolving:false, unsupported:false`. Başarısızsa `unsupported:true, unsupportedReason: 'youtube_blocked' | 'youtube_decipher'`. Aynı istek imzası (`ytRequests` haritası) tekrar çözülmez; çözüm sırasında sayfa değiştiyse sonuç atılır. DRC ses, OTF ve DRM formatları atlanır.
+- `offscreen/youtube.js`: `vendor/youtubei.min.js`'i tembel `import()` ile yükler, `Platform.shim.eval = (data) => sandboxEval(data.output)`; `UniversalCache(true)` (IndexedDB, player id'ye göre önbellek). `sandboxEval` gizli iframe `sandbox/eval.html` ile `postMessage` (`__mhEval`, id, 15 sn zaman aşımı).
+- `sandbox/eval.html/js`: manifest `sandbox.pages`, CSP `sandbox allow-scripts; script-src 'self' 'unsafe-eval'; object-src 'none'; connect-src 'none'`. `new Function(code)()` çalıştırır, sonucu JSON olarak döndürür. Eklenti API'si yok.
+- `lib/ytresolve.js` (`resolveYoutube(lib, req, opts)`, Node'da da aynı kod): 1) sayfanın formatlarını `Player.create(cache, fetch, poToken, playerId)` + `player.decipher(url, signatureCipher, cipher, nsigCache)` ile çözer, ilk video URL'sini `Range: bytes=0-1` ile yoklar (2xx → kaynak `page`). 2) Olmazsa `Innertube.create({retrieve_player, generate_session_locally, po_token, visitor_data, player_id})` ile sırayla `WEB, MWEB, TV, WEB_EMBEDDED` istemcileri (`getBasicInfo`), her biri çözülüp yoklanır. Hepsi başarısızsa `youtube_blocked` (LOGIN_REQUIRED/UNPLAYABLE/bot/403/429) ya da `youtube_decipher`, `detail` alanında nedenler.
+- Offscreen belgesi artık `IFRAME_SCRIPTING` nedeniyle de açılıyor (`downloads.js ensureOffscreen`).
+- `downloads.js startDownload`: `resolving` ise `resolving` hatası, `unsupported` ise `unsupportedReason`.
+- UI: panelde "Çözülüyor" rozeti + "Akış bağlantıları hazırlanıyor…"; hata metinleri `err_youtube_blocked`, `err_youtube_decipher`, `err_resolving`. Ayar: `youtubeDecipher: true` (Options → Detection → "YouTube imzalarını çöz"). Locale 184 anahtar.
+- İndirme sınırı yok (VDH'deki 2 saatte bir sınırı bizde yok).
+
+**Vendor:** `tools/build-youtubei.mjs` → `extension/vendor/youtubei.min.js` (YouTube.js 18.3.0, esbuild ile minify, ~667 KB, sadece `Innertube, Platform, Player, UniversalCache, Log` dışa aktarılır) + `vendor/youtubei.LICENSE` (MIT). Kurulum: `mkdir -p /tmp/ytjs && cd /tmp/ytjs && npm init -y && npm i youtubei.js@18.3.0 esbuild mux.js@6.3.0 puppeteer-core && ln -sfn /tmp/ytjs /tmp/muxtest`.
+
+**Testler (hepsi geçti):**
+- `node tests/youtube-resolve.mjs`: canlı player script (ör. `b559f50c`) indirilip sahte `signatureCipher` + `n` çözülüyor (sig ve n dönüştü, n önbelleği tutarlı). Gerçek video (`aqz-KE-bpKQ`) kısmı bu sandbox'ta **SKIP**: YouTube datacenter IP'sine tüm istemcilerde "Sign in to confirm you’re not a bot" veriyor (MUSTREAD'deki eski "HTTP 200 doğrulandı" notu sadece sayfa/statik dosyalar içindi). Kullanıcının tarayıcısında sayfanın kendi player response'u kullanıldığı için bu sorun yok.
+- `node tests/youtube-e2e.mjs`: gerçek eklenti; `https://www.youtube.com/watch?v=mhTest00001` istek yakalamayla sunuluyor, sadece `signatureCipher`'lı formatlar yerel sunucuya işaret ediyor (imzasız/n çözülmemiş istekte 403). Sonuç: ~2 sn'de çözüldü, 360p (A+V) + ses indirildi, tüm range istekleri çözülmüş `sig`/`n` ile; `playback-check` iki dosyayı da sonuna kadar oynattı.
+- Regresyon: `engine.test.mjs`, `playback-check.mjs`, `extension-e2e.mjs` geçti.
+- Tam sıra: `rm -rf /tmp/mh-test-out ~/Downloads && node tests/engine.test.mjs && node tests/playback-check.mjs /tmp/mh-test-out && node tests/extension-e2e.mjs && node tests/playback-check.mjs ~/Downloads && rm -rf ~/Downloads && node tests/youtube-resolve.mjs && node tests/youtube-e2e.mjs && node tests/playback-check.mjs ~/Downloads`.
+
+## YouTube bakım (bozulursa)
+
+1. Çoğu kırılma YouTube player script değişikliğidir → `/tmp/ytjs`'de `npm i youtubei.js@latest`, `node tools/build-youtubei.mjs`, `node tests/youtube-resolve.mjs` (sig/n dönüşmeli). YouTube.js API'si değiştiyse `lib/ytresolve.js` (Player.create imzası, decipher parametreleri, `data.output` evaluator sözleşmesi) güncellenir.
+2. 403 / bot kontrolü: önce sayfanın PO token'ı (`hook.js readPoToken`) hâlâ geliyor mu bakın; `FALLBACK_CLIENTS` sırasını değiştirin (`ANDROID_VR`, `IOS`, `TV_SIMPLY` YouTube.js'te mevcut).
+3. Hata ayrıntısı SW konsolunda: `[media-hunter] YouTube resolve failed: <kod> <detail>`; offscreen konsolunda `[media-hunter][yt]`.
+4. Bilinen sınırlar: çözülmüş URL'ler ~6 saat geçerli (eski işi "Yeniden dene" 403 verebilir → sayfayı yenileyip yeniden indirin); SABR-only yanıtlar (URL'siz) Innertube yedeğine düşer; WebM video+ses ayrı dosya kalır.
+
+## (Arşiv) 3. sohbet öncesi plan: YouTube imza çözme
 
 Kullanıcı: "bizim eklentimize de ekle, ileride sorun olursa güncellersin, sadece ben kullanacağım". Yani kişisel kullanım; mağaza uyumu gerekmez.
 
@@ -139,7 +167,7 @@ Testler `/tmp/muxtest/node_modules` içindeki mux.js ve puppeteer-core'u kullan�
 
 - Kod VDH'den kopyalanmadı; sadece özellik listesi çıkarıldı. Premium/lisans/companion app/telemetri yok.
 - MKV çıktısı yok (libav yerine mux.js + kendi fMP4 birleştirici); MP3 dönüşümü yok, sadece ses M4A (AAC) olarak kaydediliyor. WebM DASH/YouTube için video ve ses ayrı dosya.
-- YouTube: sadece player response'ta doğrudan `url` olan formatlar indirilebilir; `signatureCipher`/PO token gerektirenler "desteklenmiyor" olarak işaretleniyor (`unsupported: true`).
+- YouTube: 3. sohbetten beri `signatureCipher` ve `n` YouTube.js ile çözülüyor (yukarıya bakın); `unsupported` sadece çözüm/bot kontrolü başarısız olursa.
 - DRM (Widevine/PlayReady/FairPlay, SAMPLE-AES) bilinçli olarak desteklenmiyor, sadece uyarı.
 - Ortam değişkeni kullanılmadı/eklenmedi. Projede mevcut: `NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL` (bu işle ilgisiz).
 - Repodaki mevcut `server/` (credit-guard) ve `public/` dosyalarına dokunulmadı; eklenti tamamen `extension/`, `tools/`, `tests/` altında.

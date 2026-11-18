@@ -4,6 +4,7 @@ import { uid, extFromUrl, fileNameFromUrl, hostOf, domainMatches, qualityLabel, 
 import { getSettings } from '../lib/settings.js'
 import * as store from './store.js'
 import { ensureRefererRule, fetchText } from './net.js'
+import { sendToOffscreen } from './downloads.js'
 
 const HLS_MIMES = ['application/vnd.apple.mpegurl', 'application/x-mpegurl', 'audio/mpegurl', 'audio/x-mpegurl', 'application/mpegurl', 'video/mpegurl', 'video/x-mpegurl']
 const DASH_MIMES = ['application/dash+xml', 'video/vnd.mpeg.dash.mpd']
@@ -345,6 +346,38 @@ export async function onPlaylistText(tabId, frameUrl, { text, baseUrl }) {
   if (isMpdText(text)) return detectDash(tabId, baseUrl || pageUrl, { pageUrl, frameUrl, text, source: 'blob' })
 }
 
+const ytRequests = new Map()
+const YT_RESOLVE_TIMEOUT = 60000
+
+function ytRequestSignature(data) {
+  const first = data.adaptiveFormats?.[0] || data.formats?.[0]
+  return JSON.stringify([data.videoId, data.formats?.length || 0, data.adaptiveFormats?.length || 0, first?.url || first?.signatureCipher || '', !!data.poToken])
+}
+
+async function resolveInOffscreen(data) {
+  const request = {
+    videoId: data.videoId,
+    playerUrl: data.playerUrl || '',
+    poToken: data.poToken || '',
+    visitorData: data.visitorData || '',
+    formats: data.formats || [],
+    adaptiveFormats: data.adaptiveFormats || [],
+  }
+  let timer
+  const timeout = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error('youtube_decipher')), YT_RESOLVE_TIMEOUT)))
+  try {
+    const res = await Promise.race([sendToOffscreen({ type: 'ytResolve', request }), timeout])
+    if (res?.ok) return { result: res.result }
+    console.warn('[media-hunter] YouTube resolve failed:', res?.error, res?.detail)
+    return { error: res?.error === 'youtube_blocked' ? 'youtube_blocked' : 'youtube_decipher' }
+  } catch (e) {
+    console.warn('[media-hunter] YouTube resolve failed:', e?.message || e)
+    return { error: 'youtube_decipher' }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function onYoutube(tabId, frameUrl, data) {
   if (!data?.videoId) return
   const pageUrl = await pageUrlOf(tabId, frameUrl)
@@ -352,9 +385,39 @@ export async function onYoutube(tabId, frameUrl, data) {
     await detectHls(tabId, data.hlsManifestUrl, { pageUrl, frameUrl, source: 'youtube' })
     return
   }
-  const progressive = (data.formats || []).filter((f) => f.url)
-  const adaptiveVideo = (data.adaptiveFormats || []).filter((f) => f.url && f.mimeType.startsWith('video/'))
-  const adaptiveAudio = (data.adaptiveFormats || []).filter((f) => f.url && f.mimeType.startsWith('audio/'))
+  const settings = await getSettings()
+  const key = 'yt:' + data.videoId
+  await store.removeMedia(tabId, (m) => m.source === 'youtube' && m.videoId !== data.videoId)
+  const base = { key, kind: 'youtube', source: 'youtube', videoId: data.videoId, url: pageUrl, pageUrl, title: data.title, pageTitle: data.title, thumbnail: data.thumbnail, duration: data.duration }
+
+  let failure = null
+  if (settings.youtubeDecipher !== false) {
+    const reqKey = tabId + ':' + data.videoId
+    const signature = ytRequestSignature(data)
+    if (ytRequests.get(reqKey) === signature) return
+    ytRequests.set(reqKey, signature)
+    if (ytRequests.size > 200) ytRequests.delete(ytRequests.keys().next().value)
+    const existing = (await store.getTab(tabId))?.media.find((m) => m.key === key)
+    if (!existing?.variants?.length) await store.upsertMedia(tabId, { id: uid('m'), ...base, resolving: true, unsupported: false, detectedAt: Date.now() })
+    const { result, error } = await resolveInOffscreen(data)
+    // The user may have navigated away while the player script was being processed.
+    if (!(await store.getTab(tabId))?.media.some((m) => m.key === key)) return
+    if (result) {
+      if (result.hlsManifestUrl && !result.formats?.length && !result.adaptiveFormats?.length) {
+        await store.removeMedia(tabId, (m) => m.key === key)
+        await detectHls(tabId, result.hlsManifestUrl, { pageUrl, frameUrl, source: 'youtube' })
+        return
+      }
+      data = { ...data, formats: result.formats, adaptiveFormats: result.adaptiveFormats, isLive: data.isLive || result.isLive }
+      for (const k of ['title', 'thumbnail', 'duration']) if (!base[k] && result[k]) base[k] = result[k]
+      if (!base.pageTitle) base.pageTitle = base.title
+    } else failure = error
+  }
+
+  const usable = (f) => f.url && !f.otf && !f.drm
+  const progressive = (data.formats || []).filter(usable)
+  const adaptiveVideo = (data.adaptiveFormats || []).filter((f) => usable(f) && f.mimeType.startsWith('video/'))
+  const adaptiveAudio = (data.adaptiveFormats || []).filter((f) => usable(f) && f.mimeType.startsWith('audio/') && !f.isDrc)
   const variants = []
   for (const f of adaptiveVideo) {
     const container = f.mimeType.includes('webm') ? 'webm' : 'mp4'
@@ -377,27 +440,19 @@ export async function onYoutube(tabId, frameUrl, data) {
   audioTracks.sort((a, b) => (a.container === 'mp4' ? -1 : 1) - (b.container === 'mp4' ? -1 : 1) || b.bandwidth - a.bandwidth)
   variants.sort((a, b) => (b.height || 0) - (a.height || 0) || (a.container === 'mp4' ? -1 : 1) - (b.container === 'mp4' ? -1 : 1))
   for (const v of [...variants, ...audioTracks]) await ensureRefererRule(v.url, pageUrl)
-  await store.removeMedia(tabId, (m) => m.source === 'youtube' && m.videoId !== data.videoId)
   if (!variants.length && !audioTracks.length) {
-    await store.upsertMedia(tabId, {
-      id: uid('m'), key: 'yt:' + data.videoId, kind: 'youtube', source: 'youtube', videoId: data.videoId, url: pageUrl, pageUrl,
-      title: data.title, thumbnail: data.thumbnail, duration: data.duration, unsupported: true, detectedAt: Date.now(),
-    })
+    const reason = failure || (data.playability && data.playability !== 'OK' ? 'youtube_blocked' : 'unsupported')
+    await store.upsertMedia(tabId, { id: uid('m'), ...base, resolving: false, unsupported: true, unsupportedReason: reason, detectedAt: Date.now() })
     return
   }
   const top = variants[0]
   await store.upsertMedia(tabId, {
     id: uid('m'),
-    key: 'yt:' + data.videoId,
-    kind: 'youtube',
-    source: 'youtube',
-    videoId: data.videoId,
-    url: pageUrl,
-    pageUrl,
-    title: data.title,
-    pageTitle: data.title,
-    thumbnail: data.thumbnail,
-    duration: data.duration,
+    ...base,
+    resolving: false,
+    unsupported: false,
+    unsupportedReason: 'none',
+    resolvedAt: Date.now(),
     width: top?.width,
     height: top?.height,
     size: (top?.size || 0) + (top?.adaptive ? audioTracks[0]?.size || 0 : 0),

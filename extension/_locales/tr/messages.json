@@ -189,7 +189,22 @@
     "message": "DRM ile korunuyor, indirilemez."
   },
   "err_unsupported": {
-    "message": "Bu biçim desteklenmiyor (şifreli imza)."
+    "message": "Bu biçim desteklenmiyor."
+  },
+  "err_youtube_blocked": {
+    "message": "YouTube isteği engelledi (bot kontrolü). Daha sonra deneyin ya da YouTube’da oturum açıp sayfayı yenileyin."
+  },
+  "err_youtube_decipher": {
+    "message": "Bu YouTube videosunun akış bağlantıları çözülemedi. Tekrar denemek için sayfayı yenileyin."
+  },
+  "err_resolving": {
+    "message": "Akış bağlantıları hâlâ hazırlanıyor. Birazdan tekrar deneyin."
+  },
+  "ui_resolving": {
+    "message": "Akış bağlantıları hazırlanıyor…"
+  },
+  "badge_resolving": {
+    "message": "Çözülüyor"
   },
   "err_noaudio": {
     "message": "Ayrı bir ses parçası yok."
@@ -376,6 +391,9 @@
   },
   "opt_detect_blob": {
     "message": "Sayfa betiklerinin oluşturduğu akışları algıla"
+  },
+  "opt_youtube_decipher": {
+    "message": "YouTube imzalarını çöz (tüm kaliteler, tam hız)"
   },
   "opt_include_audio": {
     "message": "Ses dosyalarını dahil et"

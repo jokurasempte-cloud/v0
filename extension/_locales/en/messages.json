@@ -189,7 +189,22 @@
     "message": "Protected by DRM, can’t be downloaded."
   },
   "err_unsupported": {
-    "message": "This format isn’t supported (encrypted signature)."
+    "message": "This format isn’t supported."
+  },
+  "err_youtube_blocked": {
+    "message": "YouTube blocked the request (bot check). Try again later or sign in to YouTube and reload the page."
+  },
+  "err_youtube_decipher": {
+    "message": "Couldn’t decode this YouTube video’s stream links. Reload the page to try again."
+  },
+  "err_resolving": {
+    "message": "Stream links are still being prepared. Try again in a moment."
+  },
+  "ui_resolving": {
+    "message": "Preparing stream links…"
+  },
+  "badge_resolving": {
+    "message": "Resolving"
   },
   "err_noaudio": {
     "message": "No separate audio track available."
@@ -376,6 +391,9 @@
   },
   "opt_detect_blob": {
     "message": "Detect streams created by page scripts"
+  },
+  "opt_youtube_decipher": {
+    "message": "Decode YouTube signatures (all qualities, full speed)"
   },
   "opt_include_audio": {
     "message": "Include audio files"

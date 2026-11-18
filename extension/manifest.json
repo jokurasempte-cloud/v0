@@ -49,8 +49,12 @@
     "service_worker": "background/sw.js",
     "type": "module"
   },
+  "sandbox": {
+    "pages": ["sandbox/eval.html"]
+  },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'self'",
+    "sandbox": "sandbox allow-scripts; script-src 'self' 'unsafe-eval'; object-src 'none'; connect-src 'none'"
   },
   "commands": {
     "_execute_action": {

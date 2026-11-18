@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS = {
   audioOnlySites: [],
   detectDom: true,
   detectBlobPlaylists: true,
+  youtubeDecipher: true,
   includeAudioFiles: true,
 
   theme: 'system',

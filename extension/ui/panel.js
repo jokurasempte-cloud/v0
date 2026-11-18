@@ -16,7 +16,13 @@ const ACTIONS = {
   copyUrl: 'action_copy_url',
 }
 
-const ERRORS = ['drm', 'unsupported', 'noaudio', 'interrupted', 'cancelled']
+const ERRORS = ['drm', 'unsupported', 'noaudio', 'interrupted', 'cancelled', 'youtube_blocked', 'youtube_decipher', 'resolving']
+
+function unsupportedText(m) {
+  if (m.drm) return t('err_drm')
+  const reason = m.unsupportedReason
+  return t(reason && reason !== 'none' && ERRORS.includes(reason) ? 'err_' + reason : 'err_unsupported')
+}
 
 function errorText(code) {
   const key = String(code || '')
@@ -119,6 +125,7 @@ function renderMediaItem(m) {
     m.live && el('span', { class: 'badge live', text: t('badge_live') }),
     m.drm && el('span', { class: 'badge warn', text: t('badge_drm') }),
     m.unsupported && el('span', { class: 'badge warn', text: t('badge_unsupported') }),
+    m.resolving && el('span', { class: 'badge', text: t('badge_resolving') }),
     m.audioOnly && el('span', { class: 'badge', text: t('badge_audio') }),
     m.height ? el('span', { text: `${m.height}p` }) : null,
     m.duration && !m.live ? el('span', { text: formatDuration(m.duration) }) : null,
@@ -127,8 +134,10 @@ function renderMediaItem(m) {
   )
 
   const controls = el('div', { class: 'controls' })
-  if (m.drm || m.unsupported) {
-    controls.append(el('span', { class: 'small muted', text: t(m.drm ? 'err_drm' : 'err_unsupported') }))
+  if (m.resolving) {
+    controls.append(el('span', { class: 'small muted', role: 'status', text: t('ui_resolving') }))
+  } else if (m.drm || m.unsupported) {
+    controls.append(el('span', { class: 'small muted', text: unsupportedText(m) }))
   } else {
     if (video.length > 1 || (variants.length > 1 && !video.length)) {
       const select = el('select', { 'aria-label': t('ui_quality') }, el('option', { value: '', text: t('ui_quality_auto') }))

@@ -1,4 +1,5 @@
 import { JobContext, runJob } from './engine.js'
+import { resolveVideo } from './youtube.js'
 
 const active = new Map()
 
@@ -60,6 +61,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     case 'copy':
       sendResponse({ ok: copy(msg.text) })
       break
+    case 'ytResolve':
+      resolveVideo(msg.request)
+        .then((result) => sendResponse({ ok: true, result }))
+        .catch((e) => sendResponse({ ok: false, error: e?.message || String(e), detail: e?.detail || '' }))
+      return true
     default:
       return false
   }

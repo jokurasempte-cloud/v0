@@ -57,8 +57,8 @@ export async function ensureOffscreen() {
     creatingOffscreen = chrome.offscreen
       .createDocument({
         url: 'offscreen/offscreen.html',
-        reasons: ['BLOBS', 'CLIPBOARD'],
-        justification: 'Assemble streamed video segments into downloadable files and copy media links.',
+        reasons: ['BLOBS', 'CLIPBOARD', 'IFRAME_SCRIPTING'],
+        justification: 'Assemble streamed video segments into downloadable files, copy media links and resolve YouTube stream URLs in a sandboxed frame.',
       })
       .finally(() => (creatingOffscreen = null))
   }
@@ -187,7 +187,8 @@ export async function startDownload({ tabId, mediaId, variantId, audioTrackId, a
   const media = await store.findMedia(tabId, mediaId)
   if (!media) throw new Error('Media not found')
   if (media.drm) throw new Error('drm')
-  if (media.unsupported) throw new Error('unsupported')
+  if (media.resolving) throw new Error('resolving')
+  if (media.unsupported) throw new Error(media.unsupportedReason && media.unsupportedReason !== 'none' ? media.unsupportedReason : 'unsupported')
   const host = hostOf(media.pageUrl || media.url)
   const audioOnly = action === 'audio' || !!media.audioOnly || settings.audioOnlySites.some((d) => domainMatches(host, d))
   const variant = media.variants?.find((v) => v.id === variantId) || pickVariant(media.variants, settings.preferredQuality)
