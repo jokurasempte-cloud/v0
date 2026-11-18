@@ -5,6 +5,7 @@ import { createServer } from 'node:http'
 import { createReadStream, statSync, mkdirSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
@@ -12,7 +13,8 @@ const puppeteer = require(process.env.PUPPETEER_PATH || '/tmp/muxtest/node_modul
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const mp4 = process.argv[2] || '/tmp/mh-test-out/hls-aes128.mp4'
 const shots = '/tmp/v0-workspace/browser/screenshots'
-const downloads = '/tmp/mh-e2e-downloads'
+// Chrome's real download path is used: a CDP download override renames blob downloads to GUIDs.
+const downloads = path.join(os.homedir(), 'Downloads')
 mkdirSync(shots, { recursive: true })
 mkdirSync(downloads, { recursive: true })
 
@@ -58,8 +60,6 @@ const fail = (msg) => {
 try {
   const extId = await browser.installExtension(path.join(root, 'extension'))
   console.log('installed', extId)
-  const cdp = await browser.target().createCDPSession()
-  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, eventsEnabled: true })
 
   const swTarget = await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().includes(extId), { timeout: 15000 })
   const sw = await swTarget.worker()
@@ -105,34 +105,30 @@ try {
   const titles = await panel.$$eval('#media-list .title', (els) => els.map((e) => e.textContent))
   console.log('panel items:', titles.length, titles)
 
-  const openMenuFor = async (kind) => {
-    const idx = await panel.$$eval('#media-list li', (lis, k) => lis.findIndex((li) => li.querySelector('.badge')?.textContent === k), kind)
-    if (idx < 0) throw new Error('no item ' + kind)
-    const items = await panel.$$('#media-list li')
-    return items[idx]
+  const inItem = (kind, selector) => panel.evaluateHandle((k, sel) => [...document.querySelectorAll('#media-list li')].find((li) => li.querySelector('.badge')?.textContent === k)?.querySelector(sel), kind, selector)
+  const clickIn = async (kind, selector) => {
+    const h = await inItem(kind, selector)
+    if (!h.asElement()) throw new Error(`no ${selector} for ${kind}`)
+    await h.asElement().click()
   }
 
-  const fileItem = await openMenuFor('MP4')
-  await (await fileItem.$('.split button:last-child')).click()
+  await clickIn('MP4', '.split button:last-child')
   await panel.waitForSelector('.menu', { visible: true })
   await panel.screenshot({ path: `${shots}/panel-menu.png`, fullPage: true })
   const menuLabels = await panel.$$eval('.menu button', (b) => b.map((x) => x.textContent))
   console.log('menu:', menuLabels.join(' | '))
   await panel.keyboard.press('Escape')
 
-  await (await fileItem.$('.split button:first-child')).click()
-  const hlsItem = await openMenuFor('HLS')
-  const select = await hlsItem.$('select')
+  await clickIn('MP4', '.split button:first-child')
+  const select = (await inItem('HLS', 'select')).asElement()
   if (select) {
     const values = await select.$$eval('option', (o) => o.map((x) => x.value).filter(Boolean))
     await select.select(values[values.length - 1])
   }
-  await (await hlsItem.$('.split button:first-child')).click()
-  const dashItem = await openMenuFor('DASH')
-  await (await dashItem.$('.split button:last-child')).click()
+  await clickIn('HLS', '.split button:first-child')
+  await clickIn('DASH', '.split button:last-child')
   await panel.waitForSelector('.menu', { visible: true })
-  const audioBtn = await panel.$$('.menu button')
-  for (const b of audioBtn) if ((await b.evaluate((x) => x.textContent)) === 'Audio only') await b.click()
+  await panel.$$eval('.menu button', (b) => b.find((x) => x.textContent === 'Audio only')?.click())
   await sleep(1500)
   await panel.screenshot({ path: `${shots}/panel-downloading.png`, fullPage: true })
 
@@ -146,7 +142,7 @@ try {
     jobs = await swEval(async () => (await chrome.storage.session.get('jobs')).jobs || [])
     if (jobs.length >= 3 && jobs.every((j) => !['running', 'queued'].includes(j.status))) break
   }
-  for (const j of jobs) console.log('job', j.kind, j.status, j.quality, j.audioOnly ? 'audio' : '', j.partial ? 'partial' : '', j.error || '', j.savedPath || j.filename)
+  for (const j of jobs) console.log('job', j.kind, j.status, j.quality, j.audioOnly ? 'audio' : '', j.partial ? 'partial' : '', j.error || '', j.filename, '->', j.savedPath)
   if (jobs.length < 3) fail('expected 3 jobs, got ' + jobs.length)
   for (const j of jobs) if (j.status !== 'done') fail(`job ${j.kind} ${j.status} ${j.error || ''}`)
   await sleep(500)

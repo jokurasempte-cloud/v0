@@ -89,7 +89,12 @@ function renderThumb(m) {
   return box
 }
 
+let lastMediaSignature = ''
 function renderMedia() {
+  const s = state.settings
+  const signature = JSON.stringify([state.tabId, state.tabUrl, state.tab?.media, s.sortOrder, s.previewMode, s.defaultAction, s.audioOnlySites])
+  if (signature === lastMediaSignature) return
+  lastMediaSignature = signature
   const list = $('media-list')
   list.replaceChildren()
   const http = /^https?:/.test(state.tabUrl)

@@ -1,6 +1,24 @@
-# MUSTREAD — Media Hunter tarayıcı eklentisi (yarım kaldı)
+# MUSTREAD — Media Hunter tarayıcı eklentisi
 
-> **PROJE BİTMEDİ.** Kredi koruması ($4.20) devreye girdi, Bash engellendi. Aşağıdaki "Yarım kalan işler" bölümünden devam edin.
+> **PROJE BİTTİ** (2. sohbet). Aşağıdaki "Yarım kalan işler" listesinin 1-6. adımlarının hepsi tamamlandı; ayrıntı "2. sohbette yapılanlar" bölümünde.
+
+## 2. sohbette yapılanlar
+
+- **Duration düzeltmesi doğrulandı:** fragment süreleri doğru (ör. hls-ts-muxed 25×10 sn = 250 sn). `tests/playback-check.mjs` artık Range destekli sunucuyla dosyanın sonuna atlayıp `ended` olayını bekliyor; 5 dosyanın hepsi sonuna kadar oynadı. `mp4.js` değiştirilmedi.
+- **Locale:** `tools/build-locales.mjs` tek kaynak (178 anahtar, `[en, tr]`); `node tools/build-locales.mjs` → `extension/_locales/{en,tr}/messages.json`. Yeni metin eklerken sadece bu dosyayı düzenleyip çalıştırın. `$1` doğrudan yer tutucu olarak çalışıyor.
+- **UI (`extension/ui/`):** `common.css` (tema değişkenleri, açık/koyu/sistem, `data-size`, `data-font`), `i18n.js` (t, applyI18n, applyAppearance, sendSw, el, icon, ensurePermission, openDownloadedFile), `panel.html/css/js`, `options.html/js`, `history.html/js`, `details.html/js`, `welcome.html/js`.
+  - Panel `?sidebar=1` (yan panel, sekme değişince yenilenir) ve `?tabId=N` (test/hata ayıklama için sekme sabitleme) parametrelerini destekler.
+  - Medya listesi sadece medya/ilgili ayarlar değişince yeniden çizilir (imza karşılaştırması), böylece açık seçim kutuları/menüler iş ilerlemesiyle kapanmaz.
+  - `permissions.request` kullanıcı hareketini kaybetmemek için önce `contains` çağrılmadan direkt çağrılıyor.
+- **E2E:** `tests/extension-e2e.mjs` eklentiyi `browser.installExtension` (pipe + enableExtensions) ile yükler; welcome açılışı, MP4/HLS/DASH tespiti, rozet, ToS, geçmiş sorusu, menü, 3 gerçek indirme (MP4, HLS seçili kalite, DASH sadece ses), geçmiş, ayar kaydı (koyu tema), details sayfası test edilir. Ekran görüntüleri `/tmp/v0-workspace/browser/screenshots/`. İndirilenler `~/Downloads` (CDP `Browser.setDownloadBehavior` blob indirmelerini GUID adıyla kaydettiği için KULLANILMIYOR).
+- Çalıştırma sırası: `rm -rf /tmp/mh-test-out ~/Downloads && node tests/engine.test.mjs && node tests/playback-check.mjs /tmp/mh-test-out && node tests/extension-e2e.mjs && node tests/playback-check.mjs ~/Downloads`.
+- ZIP: `/vercel/share/artifacts/media-hunter.zip` (sadece `extension/` içeriği).
+- Git: çalışma `v0/media-hunter-ui` branch'ine push edildi, `v0/media-hunter-extension`'a PR açıldı.
+
+## Olası sonraki iyileştirmeler (istenmedi)
+
+- MKV çıktısı, MP3 dönüştürme, WebM video+ses birleştirme (şu an ayrı dosya).
+- Gerçek sitelerde (YouTube, Vimeo vb.) manuel test; headless ortamda sadece yerel/test akışlarıyla denendi.
 
 ## İstek
 
