@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0b0b0c" />
-    <meta name="description" content="v0 API anahtarını gir; sohbet $4.20 krediye ulaşınca Bash komutları kesilir." />
+    <meta name="description" content="v0 API anahtarını gir; son 24 saatteki toplam harcama $4.20 krediye ulaşınca Bash komutları kesilir." />
     <title>v0 Kredi Koruması</title>
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
@@ -18,7 +18,7 @@
       </header>
 
       <p class="lead">
-        Bu v0 sohbeti <strong id="stop-at">$4.20</strong> krediye ulaşınca bütün Bash komutları kesilir,
+        Son 24 saatteki toplam v0 harcaması (tüm sohbetler) <strong id="stop-at">$4.20</strong> krediye ulaşınca bütün Bash komutları kesilir,
         MUSTREAD.md yazılır ve proje indirilebilir bir .zip olarak hazırlanır. GitHub&apos;a hiçbir şey kaydedilmez.
       </p>
 
@@ -54,7 +54,7 @@
           </dd>
         </div>
         <div>
-          <dt>Bu sohbet</dt>
+          <dt>Son 24 saat</dt>
           <dd id="spent">—</dd>
         </div>
         <div>

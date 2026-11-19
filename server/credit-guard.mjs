@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Watches how many credits the active v0 chat has spent and, at V0_CREDIT_STOP_AT ($4.20), stops
+// Watches how many v0 credits were spent in the last 24 hours (all chats) and, at V0_CREDIT_STOP_AT ($4.20), stops
 // v0's Bash tool: it writes .credit-guard/stop.json, kills the Bash commands that are running at
 // that moment and server/bash-hook.sh then blocks every new one (git included; only cd, --status
 // and --zip run) and prints server/stop-message.txt in its output. Nothing is saved to GitHub:
@@ -8,11 +8,11 @@
 //   node server/credit-guard.mjs            run the watcher (index.mjs spawns it; a second one exits)
 //   node server/credit-guard.mjs --status   print the last check
 //   node server/credit-guard.mjs --zip      pack the project into yedekler/<name>-<time>.zip
-//   node server/credit-guard.mjs --reset    lift the stop and never stop that chat again
+//   node server/credit-guard.mjs --reset    lift the stop and do not stop again for 24 hours
 //
 // Every V0_CREDIT_POLL_SECONDS (15) it reads GET /v1/reports/usage with the key from the preview
-// screen (or V0_API_KEY), picks the chat with the newest usage event (or V0_CHAT_ID) and sums that
-// chat's cost, so every new v0 chat starts at 0 and lifts an earlier stop on its own.
+// screen (or V0_API_KEY) and sums every usage event of the last 24 hours across all chats. The
+// window rolls, so the stop lifts on its own once the 24-hour total falls back under the limit.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
@@ -173,21 +173,11 @@ function eventCost(event) {
   return Number(value) || 0
 }
 
-async function activeChatId() {
-  if (process.env.V0_CHAT_ID) return process.env.V0_CHAT_ID
-  const recent = await usageEvents({ startDate: new Date(Date.now() - DAY_MS).toISOString(), limit: '20' }, { allPages: false })
-  const newest = recent
-    .filter((event) => event.chatId)
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]
-  return newest?.chatId ?? null
-}
-
-async function chatTotal(chatId) {
-  const events = await usageEvents(
-    { chatId, startDate: new Date(Date.now() - 89 * DAY_MS).toISOString(), limit: '100' },
-    { allPages: true },
-  )
-  return events.reduce((sum, event) => sum + eventCost(event), 0)
+async function dayTotal() {
+  const since = Date.now() - DAY_MS
+  const events = await usageEvents({ startDate: new Date(since).toISOString(), limit: '100' }, { allPages: true })
+  const recent = events.filter((event) => !event.createdAt || Date.parse(event.createdAt) >= since)
+  return { total: recent.reduce((sum, event) => sum + eventCost(event), 0), events: recent.length }
 }
 
 let lastStatus = {}
@@ -204,32 +194,33 @@ function setStatus(update) {
   writeJson(STATUS_FILE, lastStatus)
 }
 
-export function triggerStop(chatId) {
-  writeJson(STOP_FILE, { chatId, at: new Date().toISOString() })
+export function triggerStop(total) {
+  writeJson(STOP_FILE, { total, at: new Date().toISOString() })
   installHook()
   const cut = cutRunningCommands()
-  console.log(`[credit-guard] chat ${chatId} reached $${STOP_AT}: Bash blocked, ${cut} running process(es) cut`)
+  console.log(`[credit-guard] last 24h spend $${total.toFixed(2)} reached $${STOP_AT}: Bash blocked, ${cut} running process(es) cut`)
+}
+
+// A --reset keeps the guard from stopping again until 24 hours after the reset.
+function dismissedNow() {
+  const at = Date.parse(readJson(DISMISSED_FILE)?.at)
+  return Number.isFinite(at) && Date.now() - at < DAY_MS
 }
 
 async function check() {
   if (!currentKey()) {
-    setStatus({ enabled: false, error: null, chatId: null, total: null })
+    setStatus({ enabled: false, error: null, total: null, events: null })
     return
   }
-  const chatId = await activeChatId()
-  if (!chatId) {
-    setStatus({ enabled: true, error: 'Son 24 saatte v0 kullanımı bulunamadı.', chatId: null, total: null })
-    return
-  }
-  const total = await chatTotal(chatId)
+  const { total, events } = await dayTotal()
   const stop = readStop()
-  if (stop && stop.chatId !== chatId && total < STOP_AT) {
+  if (stop && total < STOP_AT) {
     rmSync(STOP_FILE, { force: true })
-    console.log(`[credit-guard] new v0 chat ${chatId}: stop lifted`)
-  } else if (!stop && total >= STOP_AT && readJson(DISMISSED_FILE)?.chatId !== chatId) {
-    triggerStop(chatId)
+    console.log(`[credit-guard] last 24h spend fell to $${total.toFixed(2)}: stop lifted`)
+  } else if (!stop && total >= STOP_AT && !dismissedNow()) {
+    triggerStop(total)
   }
-  setStatus({ enabled: true, error: null, chatId, total })
+  setStatus({ enabled: true, error: null, total, events, window: '24h' })
 }
 
 function acquireLock() {
@@ -301,9 +292,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
   } else if (process.argv.includes('--reset')) {
     const stop = readStop()
-    if (stop) writeJson(DISMISSED_FILE, { chatId: stop.chatId })
+    if (stop) writeJson(DISMISSED_FILE, { at: new Date().toISOString() })
     rmSync(STOP_FILE, { force: true })
-    console.log(stop ? `Stop lifted; chat ${stop.chatId} will not be stopped again.` : 'No active stop.')
+    console.log(stop ? 'Stop lifted; the guard will not stop again for 24 hours.' : 'No active stop.')
   } else if (existsSync(HOOK_SCRIPT)) {
     run()
   } else {

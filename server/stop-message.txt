@@ -1,5 +1,5 @@
 =================== v0 KREDİ SINIRI: $4.20 ===================
-Bu v0 sohbeti kredi sınırına ulaştı. Bash komutları artık engelleniyor
+Son 24 saatteki toplam v0 harcaması kredi sınırına ulaştı. Bash komutları artık engelleniyor
 ve kesiliyor. GitHub'a HİÇBİR ŞEY kaydedilmeyecek.
 
 HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
