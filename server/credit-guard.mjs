@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Watches how many v0 credits were spent in the last 24 hours (all chats) and, at V0_CREDIT_STOP_AT ($4.20), stops
+// Watches how many v0 credits were spent in the last 24 hours (all chats) and, at the limit set on the
+// preview screen (server/settings.mjs; default V0_CREDIT_STOP_AT or $4.20), stops
 // v0's Bash tool: it writes .credit-guard/stop.json, kills the Bash commands that are running at
 // that moment and server/bash-hook.sh then blocks every new one (git included; only cd, --status
 // and --zip run) and prints server/stop-message.txt in its output. Nothing is saved to GitHub:
@@ -18,6 +19,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getStopAt, settingsVersion } from './settings.mjs'
 import { currentKey, ensureStateDir, keyInfo, keyVersion, PROJECT_DIR, STATE_DIR, V0_API_URL } from './v0-key.mjs'
 
 export const STOP_FILE = path.join(STATE_DIR, 'stop.json')
@@ -26,8 +28,9 @@ const LOCK_FILE = path.join(STATE_DIR, 'watcher.pid')
 const DISMISSED_FILE = path.join(STATE_DIR, 'dismissed.json')
 const HOOK_SCRIPT = path.join(PROJECT_DIR, 'server', 'bash-hook.sh')
 const HOOK_NAME = 'v0-credit-guard.sh'
+const MESSAGE_TEMPLATE = path.join(PROJECT_DIR, 'server', 'stop-message.txt')
+const MESSAGE_FILE = path.join(STATE_DIR, 'stop-message.txt')
 
-export const STOP_AT = Number(process.env.V0_CREDIT_STOP_AT || 4.2)
 export const POLL_SECONDS = Number(process.env.V0_CREDIT_POLL_SECONDS || 15)
 const MAX_PAGES = 30
 const DAY_MS = 86_400_000
@@ -186,7 +189,7 @@ function setStatus(update) {
   lastStatus = {
     ...lastStatus,
     ...update,
-    stopAt: STOP_AT,
+    stopAt: getStopAt(),
     pollSeconds: POLL_SECONDS,
     stopped: !!readStop(),
     checkedAt: new Date().toISOString(),
@@ -194,11 +197,21 @@ function setStatus(update) {
   writeJson(STATUS_FILE, lastStatus)
 }
 
+// bash-hook.sh prints this rendered copy, so the message always names the limit that was hit.
+function renderStopMessage(stopAt) {
+  const template = readFileSafe(MESSAGE_TEMPLATE)
+  if (!template) return
+  ensureStateDir()
+  writeFileSync(MESSAGE_FILE, template.replaceAll('{{LIMIT}}', `$${stopAt.toFixed(2)}`))
+}
+
 export function triggerStop(total) {
-  writeJson(STOP_FILE, { total, at: new Date().toISOString() })
+  const stopAt = getStopAt()
+  renderStopMessage(stopAt)
+  writeJson(STOP_FILE, { total, stopAt, at: new Date().toISOString() })
   installHook()
   const cut = cutRunningCommands()
-  console.log(`[credit-guard] last 24h spend $${total.toFixed(2)} reached $${STOP_AT}: Bash blocked, ${cut} running process(es) cut`)
+  console.log(`[credit-guard] last 24h spend $${total.toFixed(2)} reached $${stopAt.toFixed(2)}: Bash blocked, ${cut} running process(es) cut`)
 }
 
 // A --reset keeps the guard from stopping again until 24 hours after the reset.
@@ -213,11 +226,12 @@ async function check() {
     return
   }
   const { total, events } = await dayTotal()
+  const stopAt = getStopAt()
   const stop = readStop()
-  if (stop && total < STOP_AT) {
+  if (stop && total < stopAt) {
     rmSync(STOP_FILE, { force: true })
     console.log(`[credit-guard] last 24h spend fell to $${total.toFixed(2)}: stop lifted`)
-  } else if (!stop && total >= STOP_AT && !dismissedNow()) {
+  } else if (!stop && total >= stopAt && !dismissedNow()) {
     triggerStop(total)
   }
   setStatus({ enabled: true, error: null, total, events, window: '24h' })
@@ -247,12 +261,13 @@ async function run() {
   process.once('SIGINT', release)
   process.once('SIGTERM', release)
   installHook()
-  console.log(`[credit-guard] watching v0 credits: Bash stops at $${STOP_AT}, every ${POLL_SECONDS}s`)
+  console.log(`[credit-guard] watching v0 credits: Bash stops at $${getStopAt().toFixed(2)}, every ${POLL_SECONDS}s`)
 
   let wake = null
-  let seenKeyVersion = keyVersion()
+  const versions = () => `${keyVersion()}:${settingsVersion()}`
+  let seenKeyVersion = versions()
   setInterval(() => {
-    const version = keyVersion()
+    const version = versions()
     if (version !== seenKeyVersion) {
       seenKeyVersion = version
       wake?.()

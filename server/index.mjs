@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readStatus, readStop, STOP_AT } from './credit-guard.mjs'
+import { readStatus, readStop } from './credit-guard.mjs'
+import { clearStopAt, parseStopAt, saveStopAt, stopAtInfo } from './settings.mjs'
 import { clearSavedKey, keyInfo, PROJECT_DIR, saveKey, testKey, validateKeyFormat } from './v0-key.mjs'
 
 const envFile = path.join(PROJECT_DIR, '.env.development.local')
@@ -26,7 +27,8 @@ const SECURITY_HEADERS = {
 }
 
 function snapshot() {
-  return { key: keyInfo(), guard: readStatus(), stopped: !!readStop(), stopAt: STOP_AT }
+  const limit = stopAtInfo()
+  return { key: keyInfo(), guard: readStatus(), stopped: !!readStop(), stopAt: limit.stopAt, limit }
 }
 
 function sendJson(res, status, body) {
@@ -76,11 +78,30 @@ async function handleKey(req, res) {
   sendJson(res, 200, snapshot())
 }
 
+async function handleLimit(req, res) {
+  if (req.method === 'DELETE') {
+    clearStopAt()
+    return sendJson(res, 200, snapshot())
+  }
+  if (req.method !== 'PUT' && req.method !== 'POST') return sendJson(res, 405, { error: 'Yöntem desteklenmiyor.' })
+  let body
+  try {
+    body = await readJsonBody(req)
+  } catch (error) {
+    return sendJson(res, 400, { error: error.message })
+  }
+  const { value, error } = parseStopAt(body.stopAt)
+  if (error) return sendJson(res, 400, { error })
+  saveStopAt(value)
+  sendJson(res, 200, snapshot())
+}
+
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost')
   try {
     if (pathname === '/api/status' && req.method === 'GET') return sendJson(res, 200, snapshot())
     if (pathname === '/api/v0-key') return await handleKey(req, res)
+    if (pathname === '/api/limit') return await handleLimit(req, res)
     const file = STATIC_FILES[pathname]
     if (file && req.method === 'GET') {
       res.writeHead(200, { ...SECURITY_HEADERS, 'content-type': file[1] })

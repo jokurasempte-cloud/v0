@@ -29,8 +29,10 @@ if [ -n "${BASH_VERSION:-}" ] && [ -z "${__V0_CREDIT_GUARD_RAN:-}" ]; then
 
     # stderr: /etc/profile sources profile.d scripts with stdout sent to /dev/null in non-interactive shells.
     {
-      if [ -f "$__v0_root/server/stop-message.txt" ]; then
-        cat "$__v0_root/server/stop-message.txt"
+      if [ -f "$__v0_root/.credit-guard/stop-message.txt" ]; then
+        cat "$__v0_root/.credit-guard/stop-message.txt"
+      elif [ -f "$__v0_root/server/stop-message.txt" ]; then
+        sed 's/{{LIMIT}}/ayarlanan sınır/' "$__v0_root/server/stop-message.txt"
       else
         echo "v0 KREDİ SINIRI: her şeyi güvenli noktada bırak, MUSTREAD.md yaz, 'node server/credit-guard.mjs --zip' çalıştır, zip'i ShowArtifact ile göster. GitHub'a kaydetme."
       fi

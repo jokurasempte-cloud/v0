@@ -4,64 +4,124 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0b0c" />
-    <meta name="description" content="v0 API anahtarını gir; son 24 saatteki toplam harcama $4.20 krediye ulaşınca Bash komutları kesilir." />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="description" content="v0 API anahtarını gir ve kredi sınırını belirle; son 24 saatteki toplam harcama sınıra ulaşınca Bash komutları kesilir." />
     <title>v0 Kredi Koruması</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <main class="card">
-      <header class="head">
-        <h1>v0 Kredi Koruması</h1>
-        <span class="pill" id="pill" data-level="off">Yükleniyor…</span>
+    <main class="shell">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <div>
+            <h1>v0 Kredi Koruması</h1>
+            <p class="sub">Son 24 saat · tüm sohbetler</p>
+          </div>
+        </div>
+        <span class="pill" id="pill" data-level="off"><span class="dot" aria-hidden="true"></span><span id="pill-text">Yükleniyor…</span></span>
       </header>
 
-      <p class="lead">
-        Son 24 saatteki toplam v0 harcaması (tüm sohbetler) <strong id="stop-at">$4.20</strong> krediye ulaşınca bütün Bash komutları kesilir,
-        MUSTREAD.md yazılır ve proje indirilebilir bir .zip olarak hazırlanır. GitHub&apos;a hiçbir şey kaydedilmez.
-      </p>
+      <div class="banner" id="stop-banner" role="alert" hidden>
+        <strong>Kredi sınırına ulaşıldı.</strong>
+        Bash komutları engelleniyor. Sınırı harcamanın üstüne çıkarırsan koruma birkaç saniye içinde kendiliğinden kalkar.
+      </div>
 
-      <form id="key-form" class="form" novalidate>
-        <label for="key-input">v0 API anahtarı</label>
-        <div class="row">
-          <input
-            id="key-input"
-            name="key"
-            type="password"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="v1:…"
-            required
-            aria-describedby="key-help form-message"
-          />
-          <button type="submit" id="save-btn">Kaydet ve dene</button>
+      <section class="panel usage" aria-labelledby="usage-title">
+        <div class="usage-head">
+          <h2 id="usage-title" class="eyebrow">Harcama</h2>
+          <span class="muted small" id="checked">—</span>
         </div>
-        <p class="help" id="key-help">
-          Anahtarı
-          <a href="https://v0.app/chat/settings/keys" target="_blank" rel="noopener noreferrer">v0.app → Settings → API Keys</a>
-          sayfasından al. Anahtar sadece sunucuda saklanır.
+        <p class="amount">
+          <span id="spent">—</span>
+          <span class="of">/ <span id="stop-at">$4.20</span></span>
         </p>
-        <p class="message" id="form-message" role="status" aria-live="polite"></p>
-      </form>
+        <div class="meter" id="meter" role="progressbar" aria-label="Kredi sınırına göre harcama" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-level="ok">
+          <span class="meter-fill" id="meter-fill"></span>
+        </div>
+        <div class="usage-foot">
+          <span id="remaining" class="muted">—</span>
+          <span id="percent" class="mono">0%</span>
+        </div>
+        <p class="error-line" id="guard-error" hidden></p>
+      </section>
 
-      <dl class="facts">
-        <div>
-          <dt>Kayıtlı anahtar</dt>
-          <dd>
-            <span id="key-current">—</span>
-            <button type="button" class="link" id="key-clear" hidden>Sil</button>
-          </dd>
+      <section class="panel" aria-labelledby="limit-title">
+        <div class="panel-head">
+          <h2 id="limit-title">Kredi sınırı</h2>
+          <span class="tag" id="limit-source">varsayılan</span>
         </div>
-        <div>
-          <dt>Son 24 saat</dt>
-          <dd id="spent">—</dd>
+        <p class="muted small">
+          Son 24 saatteki toplam harcama bu tutara ulaşınca bütün Bash komutları kesilir. İstediğin zaman değiştirebilirsin; yeni sınır anında uygulanır.
+        </p>
+        <form id="limit-form" class="stack" novalidate>
+          <label for="limit-input" class="sr-only">Kredi sınırı (dolar)</label>
+          <div class="stepper">
+            <button type="button" class="step" data-step="-0.1" aria-label="0.10 dolar azalt">−</button>
+            <div class="money-field">
+              <span aria-hidden="true">$</span>
+              <input id="limit-input" name="stopAt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="limit-message" />
+            </div>
+            <button type="button" class="step" data-step="0.1" aria-label="0.10 dolar artır">+</button>
+          </div>
+          <div class="chips" role="group" aria-label="Hazır tutarlar">
+            <button type="button" class="chip" data-value="2">$2</button>
+            <button type="button" class="chip" data-value="4.2">$4.20</button>
+            <button type="button" class="chip" data-value="5">$5</button>
+            <button type="button" class="chip" data-value="10">$10</button>
+            <button type="button" class="chip" data-value="20">$20</button>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary" id="limit-save">Sınırı kaydet</button>
+            <button type="button" class="ghost" id="limit-reset" hidden>Varsayılana dön</button>
+          </div>
+          <p class="message" id="limit-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="key-title">
+        <div class="panel-head">
+          <h2 id="key-title">v0 API anahtarı</h2>
+          <span class="tag mono" id="key-current">yok</span>
         </div>
-        <div>
-          <dt>Son kontrol</dt>
-          <dd id="checked">—</dd>
-        </div>
-      </dl>
+        <form id="key-form" class="stack" novalidate>
+          <label for="key-input" class="sr-only">v0 API anahtarı</label>
+          <div class="row">
+            <input
+              id="key-input"
+              class="text-input mono"
+              name="key"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="v1:…"
+              required
+              aria-describedby="key-help form-message"
+            />
+            <button type="submit" class="primary" id="save-btn">Kaydet ve dene</button>
+          </div>
+          <p class="muted small" id="key-help">
+            Anahtarı
+            <a href="https://v0.app/chat/settings/keys" target="_blank" rel="noopener noreferrer">v0.app → Settings → API Keys</a>
+            sayfasından al. Anahtar sadece sunucuda saklanır.
+            <button type="button" class="link danger" id="key-clear" hidden>Kayıtlı anahtarı sil</button>
+          </p>
+          <p class="message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <footer class="foot muted small">
+        Sınıra gelince MUSTREAD.md yazılır ve proje indirilebilir bir .zip olarak hazırlanır. GitHub&apos;a hiçbir şey kaydedilmez.
+      </footer>
     </main>
   </body>
 </html>
