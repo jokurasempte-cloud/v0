@@ -47,7 +47,8 @@ function writeJson(file, value) {
 }
 
 export const BACKUP_DIR = path.join(PROJECT_DIR, 'yedekler')
-// Secrets (.env*), dependencies, Git data, guard state and earlier backups stay out of the zip.
+// Dependencies, Git data, guard state and earlier backups stay out of the zip. .env* files are
+// included on purpose: the zip stays in the gitignored yedekler/ folder and only the user downloads it.
 const ZIP_EXCLUDES = [
   'node_modules/*',
   '*/node_modules/*',
@@ -57,8 +58,6 @@ const ZIP_EXCLUDES = [
   '.next/*',
   '*/.next/*',
   '.vercel/*',
-  '.env*',
-  '*/.env*',
 ]
 
 export function createBackupZip() {
