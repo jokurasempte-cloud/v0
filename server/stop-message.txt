@@ -1,6 +1,6 @@
 =================== v0 KREDİ SINIRI: $4.20 ===================
 Bu v0 sohbeti kredi sınırına ulaştı. Bash komutları artık engelleniyor
-ve kesiliyor.
+ve kesiliyor. GitHub'a HİÇBİR ŞEY kaydedilmeyecek.
 
 HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
 
@@ -12,7 +12,7 @@ HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
    Eksiksiz olsun, hiçbir önemli ayrıntıyı kaçırma:
    - Bu sohbette yapılan HER ŞEY: eklenen, değişen, silinen dosyalar ve nedenleri.
    - Alınan kararlar, kullanılan komutlar, ayarlar, ortam değişkenlerinin
-     ADLARI ve DEĞERLERİ.
+     sadece ADLARI (değerlerini, anahtarları, şifreleri ASLA yazma).
    - Karşılaşılan hatalar, nasıl çözüldükleri, hâlâ açık olan sorunlar.
    - YARIM KALAN İŞLER: tam olarak nerede kalındı, sıradaki adım ne,
      hangi dosyalara bakılmalı.
@@ -20,7 +20,19 @@ HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
      "PROJE BİTTİ" yaz.
    - Bir sonraki sohbetin işine yarayacak notlar.
 
-3. Kullanıcıya şunu söyle: "Kredi sınırına gelindi. Her şey MUSTREAD.md'ye
-   yazıldı. Yeni bir v0 sohbeti açıp 'MUSTREAD.md dosyasını oku, kaldığın
-   yerden devam et' yaz."
+3. Proje yedeğini oluştur. Bash ile TAM OLARAK şu komutu çalıştır
+   (engellenmeyen tek komut budur):
+       node server/credit-guard.mjs --zip
+   Komut, oluşturduğu .zip dosyasının tam yolunu yazar (yedekler/ klasörü).
+
+4. ShowArtifact aracıyla o .zip dosyasını kullanıcıya göster
+   (file_path: komutun yazdığı yol, title: "Proje yedeği (.zip)").
+
+5. GitHub'a KAYDETME: git commit, git push, SyncGit, publish_project,
+   pull request veya başka hiçbir Git/GitHub işlemi YAPMA.
+
+6. Kullanıcıya şunu söyle: "Kredi sınırına gelindi. Her şey MUSTREAD.md'ye
+   yazıldı ve proje .zip olarak hazırlandı, yukarıdan indirebilirsin.
+   GitHub'a hiçbir şey kaydedilmedi. Yeni bir v0 sohbeti açıp zip'i ekle ve
+   'MUSTREAD.md dosyasını oku, kaldığın yerden devam et' yaz."
 ===============================================================

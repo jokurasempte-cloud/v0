@@ -6,3 +6,6 @@ pnpm-lock.yaml
 
 # kredi korumasının yerel durumu: API anahtarı, harcama, durdurma bayrağı
 /.credit-guard
+
+# kredi bitince oluşturulan proje yedekleri (GitHub'a gitmez, sadece indirilir)
+/yedekler

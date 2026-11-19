@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Watches how many credits the active v0 chat has spent and, at V0_CREDIT_STOP_AT ($4.20), stops
 // v0's Bash tool: it writes .credit-guard/stop.json, kills the Bash commands that are running at
-// that moment and server/bash-hook.sh then blocks every new one (git/cd excepted) and prints
-// server/stop-message.txt in its output.
+// that moment and server/bash-hook.sh then blocks every new one (git included; only cd, --status
+// and --zip run) and prints server/stop-message.txt in its output. Nothing is saved to GitHub:
+// the project is packed into yedekler/*.zip for the user to download instead.
 //
 //   node server/credit-guard.mjs            run the watcher (index.mjs spawns it; a second one exits)
 //   node server/credit-guard.mjs --status   print the last check
+//   node server/credit-guard.mjs --zip      pack the project into yedekler/<name>-<time>.zip
 //   node server/credit-guard.mjs --reset    lift the stop and never stop that chat again
 //
 // Every V0_CREDIT_POLL_SECONDS (15) it reads GET /v1/reports/usage with the key from the preview
@@ -42,6 +44,35 @@ function writeJson(file, value) {
   ensureStateDir()
   writeFileSync(`${file}.tmp`, JSON.stringify(value, null, 2))
   renameSync(`${file}.tmp`, file)
+}
+
+export const BACKUP_DIR = path.join(PROJECT_DIR, 'yedekler')
+// Secrets (.env*), dependencies, Git data, guard state and earlier backups stay out of the zip.
+const ZIP_EXCLUDES = [
+  'node_modules/*',
+  '*/node_modules/*',
+  '.git/*',
+  '.credit-guard/*',
+  'yedekler/*',
+  '.next/*',
+  '*/.next/*',
+  '.vercel/*',
+  '.env*',
+  '*/.env*',
+]
+
+export function createBackupZip() {
+  mkdirSync(BACKUP_DIR, { recursive: true })
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+  const file = path.join(BACKUP_DIR, `${path.basename(PROJECT_DIR)}-${stamp}.zip`)
+  const result = spawnSync('zip', ['-r', '-q', '-y', file, '.', '-x', ...ZIP_EXCLUDES], {
+    cwd: PROJECT_DIR,
+    encoding: 'utf8',
+    timeout: 120_000,
+  })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`zip exited with ${result.status}: ${result.stderr}`)
+  return file
 }
 
 export const readStop = () => readJson(STOP_FILE)
@@ -259,6 +290,16 @@ async function run() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--status')) {
     console.log(JSON.stringify({ ...readStatus(), key: keyInfo(), stop: readStop() }, null, 2))
+  } else if (process.argv.includes('--zip')) {
+    try {
+      const file = createBackupZip()
+      console.log(`Proje yedeği hazır: ${file}`)
+      console.log(`ShowArtifact ile göster: file_path="${file}", title="Proje yedeği (.zip)"`)
+      console.log("GitHub'a hiçbir şey kaydetme: git commit/push, SyncGit veya publish_project kullanma.")
+    } catch (error) {
+      console.error(`Yedek oluşturulamadı: ${error.message}`)
+      process.exit(1)
+    }
   } else if (process.argv.includes('--reset')) {
     const stop = readStop()
     if (stop) writeJson(DISMISSED_FILE, { chatId: stop.chatId })
