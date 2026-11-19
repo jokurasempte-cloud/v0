@@ -12,7 +12,7 @@ HEMEN ŞUNLARI YAP, BAŞKA HİÇBİR İŞE BAŞLAMA:
    Eksiksiz olsun, hiçbir önemli ayrıntıyı kaçırma:
    - Bu sohbette yapılan HER ŞEY: eklenen, değişen, silinen dosyalar ve nedenleri.
    - Alınan kararlar, kullanılan komutlar, ayarlar, ortam değişkenlerinin
-     sadece ADLARI (değerlerini, anahtarları, şifreleri ASLA yazma).
+     ADLARI ve DEĞERLERİ.
    - Karşılaşılan hatalar, nasıl çözüldükleri, hâlâ açık olan sorunlar.
    - YARIM KALAN İŞLER: tam olarak nerede kalındı, sıradaki adım ne,
      hangi dosyalara bakılmalı.
