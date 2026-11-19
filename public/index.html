@@ -65,25 +65,14 @@
         </p>
         <form id="limit-form" class="stack" novalidate>
           <label for="limit-input" class="sr-only">Kredi sınırı (dolar)</label>
-          <div class="stepper">
-            <button type="button" class="step" data-step="-0.1" aria-label="0.10 dolar azalt">−</button>
+          <div class="row">
             <div class="money-field">
               <span aria-hidden="true">$</span>
-              <input id="limit-input" name="stopAt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="limit-message" />
+              <input id="limit-input" name="stopAt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" placeholder="4.20" aria-describedby="limit-message" />
             </div>
-            <button type="button" class="step" data-step="0.1" aria-label="0.10 dolar artır">+</button>
+            <button type="submit" class="primary" id="limit-save">Kaydet</button>
           </div>
-          <div class="chips" role="group" aria-label="Hazır tutarlar">
-            <button type="button" class="chip" data-value="2">$2</button>
-            <button type="button" class="chip" data-value="4.2">$4.20</button>
-            <button type="button" class="chip" data-value="5">$5</button>
-            <button type="button" class="chip" data-value="10">$10</button>
-            <button type="button" class="chip" data-value="20">$20</button>
-          </div>
-          <div class="actions">
-            <button type="submit" class="primary" id="limit-save">Sınırı kaydet</button>
-            <button type="button" class="ghost" id="limit-reset" hidden>Varsayılana dön</button>
-          </div>
+          <button type="button" class="link" id="limit-reset" hidden>Varsayılana dön</button>
           <p class="message" id="limit-message" role="status" aria-live="polite"></p>
         </form>
       </section>

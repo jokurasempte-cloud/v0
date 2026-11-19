@@ -23,16 +23,8 @@ function parseAmount(text) {
   return Number.isFinite(value) ? value : null
 }
 
-function syncChips() {
-  const value = parseAmount($('limit-input').value)
-  for (const chip of document.querySelectorAll('.chip')) {
-    chip.setAttribute('aria-pressed', String(value !== null && Math.abs(Number(chip.dataset.value) - value) < 0.001))
-  }
-}
-
 function setLimitInput(value) {
   $('limit-input').value = Number(value).toFixed(2)
-  syncChips()
 }
 
 function render(state) {
@@ -106,29 +98,15 @@ async function sendLimit(method, body) {
   }
 }
 
-$('limit-input').addEventListener('input', () => {
+// Only digits and a single decimal separator (comma becomes a dot), at most two decimals.
+$('limit-input').addEventListener('input', (event) => {
+  const input = event.target
+  const [whole, ...rest] = input.value.replace(/,/g, '.').replace(/[^\d.]/g, '').split('.')
+  const cleaned = rest.length ? `${whole}.${rest.join('').slice(0, 2)}` : whole
+  if (cleaned !== input.value) input.value = cleaned
   limitDirty = true
-  syncChips()
   showMessage('limit-message', '')
 })
-
-for (const button of document.querySelectorAll('.step')) {
-  button.addEventListener('click', () => {
-    const current = parseAmount($('limit-input').value) ?? latest?.stopAt ?? 4.2
-    const min = latest?.limit?.min ?? 0.5
-    const max = latest?.limit?.max ?? 1000
-    const next = Math.min(max, Math.max(min, Math.round((current + Number(button.dataset.step)) * 100) / 100))
-    limitDirty = true
-    setLimitInput(next)
-  })
-}
-
-for (const chip of document.querySelectorAll('.chip')) {
-  chip.addEventListener('click', () => {
-    limitDirty = true
-    setLimitInput(chip.dataset.value)
-  })
-}
 
 $('limit-form').addEventListener('submit', (event) => {
   event.preventDefault()
