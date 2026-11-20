@@ -240,4 +240,4 @@ $('stop-reset').addEventListener('click', () => send('resetStop'))
 
 await load()
 send('checkNow')
-setInterval(render, 15_000)
+setInterval(render, 5_000)

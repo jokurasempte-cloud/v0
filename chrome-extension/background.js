@@ -1,4 +1,4 @@
-// Background service worker. Every 30 seconds it reads the last 24 hours of v0 spend and the
+// Background service worker. Every 5 seconds it reads the last 24 hours of v0 spend and the
 // all-time remaining balance with the saved API key. When the spend reaches the credit limit it
 // stops every generating v0 chat (v0 API v2) and then sends each stopped chat the credit-limit
 // message through v0.app's own send request (lib/web-send.js), worded for the chosen .ZIP or
@@ -9,19 +9,36 @@ import { dayTotal, getBalance, haltAllChats, testKey, validateKeyFormat } from '
 import { sendThroughV0App, validateTemplate } from './lib/web-send.js'
 
 const ALARM = 'kredi-kontrol'
+const CHECK_EVERY_MS = 5_000
 const DAY_MS = 86_400_000
 
 const store = chrome.storage.local
 const get = async (keys) => store.get(keys)
 
+// Chrome alarms fire at most every 30 s, so a 5 s timer loop does the checking. Each check calls
+// extension APIs, which keeps the service worker awake; the 30 s alarm only restarts the loop if
+// Chrome has put the worker to sleep anyway.
+let loopTimer = null
+
+function startLoop() {
+  if (loopTimer) return
+  const tick = async () => {
+    await check().catch(() => {})
+    loopTimer = setTimeout(tick, CHECK_EVERY_MS)
+  }
+  loopTimer = setTimeout(tick, 0)
+}
+
 function setupAlarm() {
-  chrome.alarms.create(ALARM, { periodInMinutes: 0.5, delayInMinutes: 0.1 })
+  chrome.alarms.create(ALARM, { periodInMinutes: 0.5, delayInMinutes: 0.5 })
+  startLoop()
 }
 chrome.runtime.onInstalled.addListener(setupAlarm)
 chrome.runtime.onStartup.addListener(setupAlarm)
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM) check()
+  if (alarm.name === ALARM) startLoop()
 })
+startLoop()
 
 async function getStopAt() {
   const { stopAt } = await get('stopAt')
