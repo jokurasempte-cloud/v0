@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "v0 Kredi Koruması",
+  "version": "1.0.0",
+  "description": "v0 kredi sınırını belirle, kalan krediyi gör; sınıra gelince tüm v0 sohbetlerini durdurur ve her birine kredi sınırı mesajını gönderir.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms", "scripting"],
+  "host_permissions": ["https://api.v0.dev/*", "https://v0.app/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "v0 Kredi Koruması",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://v0.app/*"],
+      "js": ["content/hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://v0.app/*"],
+      "js": ["content/bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

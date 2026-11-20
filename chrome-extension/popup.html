@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>v0 Kredi Koruması</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <div>
+            <h1>v0 Kredi Koruması</h1>
+            <p class="sub">Tüm sohbetler</p>
+          </div>
+        </div>
+        <span class="pill" id="pill" data-level="off"><span class="dot" aria-hidden="true"></span><span id="pill-text">Yükleniyor…</span></span>
+      </header>
+
+      <div class="banner" id="stop-banner" role="alert" hidden>
+        <div>
+          <strong>Kredi sınırına ulaşıldı.</strong>
+          Sohbetler durduruldu. Harcama sınırın altına inince ya da sınırı yükseltince kendiliğinden kalkar.
+        </div>
+        <button type="button" class="link" id="stop-reset">Şimdilik kaldır (24 saat)</button>
+      </div>
+
+      <section class="panel balance" aria-labelledby="balance-title">
+        <div class="panel-head">
+          <h2 id="balance-title" class="eyebrow">Kalan kredi · tüm zamanlar</h2>
+          <span class="muted small" id="checked">—</span>
+        </div>
+        <p class="amount" id="balance">—</p>
+        <p class="muted small" id="balance-detail">API anahtarı gerekli</p>
+      </section>
+
+      <section class="panel" aria-labelledby="usage-title">
+        <div class="panel-head">
+          <h2 id="usage-title" class="eyebrow">Son 24 saat harcama</h2>
+          <span id="percent" class="mono small muted">0%</span>
+        </div>
+        <p class="amount small-amount">
+          <span id="spent">—</span>
+          <span class="of">/ <span id="stop-at">$4.20</span></span>
+        </p>
+        <div class="meter" id="meter" role="progressbar" aria-label="Kredi sınırına göre harcama" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-level="ok">
+          <span class="meter-fill" id="meter-fill"></span>
+        </div>
+        <p class="muted small" id="remaining">—</p>
+        <p class="error-line" id="guard-error" hidden></p>
+      </section>
+
+      <section class="panel" aria-labelledby="limit-title">
+        <div class="panel-head">
+          <h2 id="limit-title">Kredi sınırı</h2>
+          <span class="tag" id="limit-source">varsayılan</span>
+        </div>
+        <form id="limit-form" class="stack" novalidate>
+          <label for="limit-input" class="sr-only">Kredi sınırı (dolar)</label>
+          <div class="row">
+            <div class="money-field">
+              <span aria-hidden="true">$</span>
+              <input id="limit-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" placeholder="4.20" aria-describedby="limit-message" />
+            </div>
+            <button type="submit" class="primary" id="limit-save">Kaydet</button>
+          </div>
+          <button type="button" class="link" id="limit-reset" hidden>Varsayılana dön</button>
+          <p class="message" id="limit-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="chats-title">
+        <div class="panel-head">
+          <h2 id="chats-title">Tüm sohbetleri durdur</h2>
+          <span class="tag" id="template-tag" data-ok="false">kalıp yok</span>
+        </div>
+        <p class="muted small">
+          Sınıra gelince çalışan her v0 sohbeti durdurulur, ardından her birine kredi sınırı mesajı v0.app&apos;in kendi gönderim isteğiyle yollanır.
+        </p>
+        <p class="hint small" id="template-hint"></p>
+        <div class="row">
+          <button type="button" class="danger-btn" id="halt-now">Şimdi durdur</button>
+          <button type="button" class="ghost" id="template-clear" hidden>Kalıbı sil</button>
+        </div>
+        <p class="message" id="halt-message" role="status" aria-live="polite"></p>
+        <div class="run" id="run" hidden>
+          <p class="small" id="run-summary"></p>
+          <ul class="run-list" id="run-list"></ul>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="key-title">
+        <div class="panel-head">
+          <h2 id="key-title">v0 API anahtarı</h2>
+          <span class="tag mono" id="key-current">yok</span>
+        </div>
+        <form id="key-form" class="stack" novalidate>
+          <label for="key-input" class="sr-only">v0 API anahtarı</label>
+          <div class="row">
+            <input id="key-input" class="text-input mono" type="password" autocomplete="off" spellcheck="false" placeholder="v1:…" aria-describedby="key-help key-message" />
+            <button type="submit" class="primary" id="key-save">Kaydet</button>
+          </div>
+
+          <fieldset class="segmented">
+            <legend class="small muted">Sınıra gelince proje nereye kaydedilsin?</legend>
+            <label><input type="radio" name="mode" value="zip" checked /><span>.ZIP</span></label>
+            <label><input type="radio" name="mode" value="github" /><span>GITHUB</span></label>
+          </fieldset>
+
+          <details class="preview">
+            <summary class="small">Gönderilecek metin</summary>
+            <pre id="message-preview"></pre>
+          </details>
+
+          <p class="muted small" id="key-help">
+            Anahtarı
+            <a href="https://v0.app/chat/settings/keys" target="_blank" rel="noopener noreferrer">v0.app → Settings → API Keys</a>
+            sayfasından al. Sadece bu tarayıcıda saklanır.
+            <button type="button" class="link danger" id="key-clear" hidden>Anahtarı sil</button>
+          </p>
+          <p class="message" id="key-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
