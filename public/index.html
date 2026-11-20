@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#09090b" />
-    <meta name="description" content="v0 API anahtarını gir ve kredi sınırını belirle; son 24 saatteki toplam harcama sınıra ulaşınca Bash komutları kesilir." />
+    <meta name="description" content="v0 API anahtarını gir ve kredi sınırını belirle; son 24 saatteki toplam harcama sınıra ulaşınca Bash komutları kesilir ve tüm v0 sohbetleri durdurulur." />
     <title>v0 Kredi Koruması</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,7 +33,7 @@
 
       <div class="banner" id="stop-banner" role="alert" hidden>
         <strong>Kredi sınırına ulaşıldı.</strong>
-        Bash komutları engelleniyor. Sınırı harcamanın üstüne çıkarırsan koruma birkaç saniye içinde kendiliğinden kalkar.
+        Bash komutları engelleniyor<span id="banner-chats">, v0 sohbetleri durduruluyor</span>. Sınırı harcamanın üstüne çıkarırsan koruma birkaç saniye içinde kendiliğinden kalkar.
       </div>
 
       <section class="panel usage" aria-labelledby="usage-title">
@@ -77,6 +77,32 @@
         </form>
       </section>
 
+      <section class="panel" aria-labelledby="chats-title">
+        <div class="panel-head">
+          <h2 id="chats-title">Sınıra gelince</h2>
+          <span class="tag" id="chats-tag">tüm sohbetler</span>
+        </div>
+        <label class="option" for="halt-chats">
+          <span class="option-text">
+            <span class="option-title">Tüm sohbetleri durdur</span>
+            <span class="muted small">Son 24 saatte çalışan her v0 sohbetindeki üretim kesilir; sınır kalkana kadar yeni üretimler de durdurulur.</span>
+          </span>
+          <input type="checkbox" class="switch" id="halt-chats" role="switch" />
+        </label>
+        <label class="option" for="notify-chats">
+          <span class="option-text">
+            <span class="option-title">Kredi sınırı mesajını gönder</span>
+            <span class="muted small">Durdurulan her sohbete, o sohbetin kendi modeliyle (ör. anthropic/claude-opus-5.5) toparlanma isteği gider: MUSTREAD.md ve .zip.</span>
+          </span>
+          <input type="checkbox" class="switch" id="notify-chats" role="switch" />
+        </label>
+        <p class="message" id="chats-message" role="status" aria-live="polite"></p>
+        <div class="halt" id="halt" hidden>
+          <p class="small" id="halt-summary"></p>
+          <ul class="halt-list" id="halt-list"></ul>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="key-title">
         <div class="panel-head">
           <h2 id="key-title">v0 API anahtarı</h2>
@@ -109,7 +135,7 @@
       </section>
 
       <footer class="foot muted small">
-        Sınıra gelince MUSTREAD.md yazılır ve proje indirilebilir bir .zip olarak hazırlanır. GitHub&apos;a hiçbir şey kaydedilmez.
+        Sınıra gelince sohbetler durur, MUSTREAD.md yazılır ve proje indirilebilir bir .zip olarak hazırlanır. GitHub&apos;a hiçbir şey kaydedilmez.
       </footer>
     </main>
   </body>

@@ -61,9 +61,69 @@ function render(state) {
   $('limit-reset').textContent = `Varsayılana dön (${money(limit?.defaultStopAt ?? 4.2)})`
   if (!limitDirty && document.activeElement !== $('limit-input')) setLimitInput(stopAt)
 
+  renderChats(state)
+
   $('key-current').textContent = key.set ? `${key.source === 'ui' ? 'ekrandan' : 'V0_API_KEY'} · ${key.hint}` : 'yok'
   $('key-clear').hidden = key.source !== 'ui'
 }
+
+function haltLine(chat) {
+  const name = chat.title || chat.id
+  const result = chat.error ? `hata: ${chat.error}` : chat.notified ? 'durduruldu · mesaj gönderildi' : chat.stopped ? 'durduruldu' : 'durdurma bekleniyor'
+  return `${name} — ${result}${chat.model ? ` · ${chat.model}` : ''}`
+}
+
+function renderChats(state) {
+  const options = state.chatOptions || { haltChats: true, notifyChats: true }
+  $('halt-chats').checked = options.haltChats
+  $('notify-chats').checked = options.notifyChats
+  $('notify-chats').disabled = !options.haltChats
+  $('notify-chats').closest('.option').dataset.disabled = String(!options.haltChats)
+  $('banner-chats').hidden = !options.haltChats
+  $('chats-tag').textContent = options.haltChats ? (options.notifyChats ? 'durdur + mesaj' : 'sadece durdur') : 'kapalı'
+
+  const halt = state.guard?.lastHalt
+  $('halt').hidden = !halt
+  if (!halt) return
+  const when = new Date(halt.at).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })
+  $('halt-summary').textContent = halt.error
+    ? `Son durdurma (${when}) başarısız: ${halt.error}`
+    : `Son durdurma (${when}): ${halt.stopped} sohbet durduruldu, ${halt.notified} sohbete mesaj gönderildi${halt.failed ? `, ${halt.failed} hata` : ''}.`
+  const list = $('halt-list')
+  list.replaceChildren(
+    ...(halt.chats || []).map((chat) => {
+      const item = document.createElement('li')
+      item.textContent = haltLine(chat)
+      if (chat.error) item.dataset.kind = 'error'
+      return item
+    }),
+  )
+}
+
+async function saveChatOptions(update) {
+  showMessage('chats-message', '')
+  try {
+    const response = await fetch('/api/chat-options', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(update),
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      showMessage('chats-message', data.error || 'Kaydedilemedi.', 'error')
+      if (latest) render(latest)
+      return
+    }
+    render(data)
+    showMessage('chats-message', 'Kaydedildi.', 'ok')
+  } catch (error) {
+    showMessage('chats-message', `Sunucuya ulaşılamadı: ${error.message}`, 'error')
+    if (latest) render(latest)
+  }
+}
+
+$('halt-chats').addEventListener('change', (event) => saveChatOptions({ haltChats: event.target.checked }))
+$('notify-chats').addEventListener('change', (event) => saveChatOptions({ notifyChats: event.target.checked }))
 
 async function refresh() {
   try {

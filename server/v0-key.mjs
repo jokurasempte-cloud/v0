@@ -11,6 +11,7 @@ export const STATE_DIR = path.join(PROJECT_DIR, '.credit-guard')
 const ENV_FILE = path.join(PROJECT_DIR, '.env.development.local')
 export const KEY_FILE = path.join(STATE_DIR, 'v0-api-key')
 export const V0_API_URL = (process.env.V0_API_URL || 'https://api.v0.dev/v1').replace(/\/$/, '')
+export const V0_API_V2_URL = (process.env.V0_API_V2_URL || V0_API_URL.replace(/\/v1$/, '/v2')).replace(/\/$/, '')
 
 export function ensureStateDir() {
   mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 })

@@ -5,9 +5,13 @@
 // that moment and server/bash-hook.sh then blocks every new one (git included; only cd, --status
 // and --zip run) and prints server/stop-message.txt in its output. Nothing is saved to GitHub:
 // the project is packed into yedekler/*.zip for the user to download instead.
+// It also stops every generating v0 chat of the key's owner and sends each one
+// server/chat-message.txt with the model that chat was using (server/chats.mjs). Both can be
+// switched off on the preview screen.
 //
 //   node server/credit-guard.mjs            run the watcher (index.mjs spawns it; a second one exits)
 //   node server/credit-guard.mjs --status   print the last check
+//   node server/credit-guard.mjs --chats    list the chats a stop would halt (changes nothing)
 //   node server/credit-guard.mjs --zip      pack the project into yedekler/<name>-<time>.zip
 //   node server/credit-guard.mjs --reset    lift the stop and do not stop again for 24 hours
 //
@@ -19,7 +23,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getStopAt, settingsVersion } from './settings.mjs'
+import { haltAllChats, previewChats, stopNewGenerations } from './chats.mjs'
+import { getChatOptions, getStopAt, settingsVersion } from './settings.mjs'
 import { currentKey, ensureStateDir, keyInfo, keyVersion, PROJECT_DIR, STATE_DIR, V0_API_URL } from './v0-key.mjs'
 
 export const STOP_FILE = path.join(STATE_DIR, 'stop.json')
@@ -30,6 +35,7 @@ const HOOK_SCRIPT = path.join(PROJECT_DIR, 'server', 'bash-hook.sh')
 const HOOK_NAME = 'v0-credit-guard.sh'
 const MESSAGE_TEMPLATE = path.join(PROJECT_DIR, 'server', 'stop-message.txt')
 const MESSAGE_FILE = path.join(STATE_DIR, 'stop-message.txt')
+const CHAT_MESSAGE_TEMPLATE = path.join(PROJECT_DIR, 'server', 'chat-message.txt')
 
 export const POLL_SECONDS = Number(process.env.V0_CREDIT_POLL_SECONDS || 15)
 const MAX_PAGES = 30
@@ -183,7 +189,7 @@ async function dayTotal() {
   return { total: recent.reduce((sum, event) => sum + eventCost(event), 0), events: recent.length }
 }
 
-let lastStatus = {}
+let lastStatus = readStatus() || {}
 
 function setStatus(update) {
   lastStatus = {
@@ -205,13 +211,64 @@ function renderStopMessage(stopAt) {
   writeFileSync(MESSAGE_FILE, template.replaceAll('{{LIMIT}}', `$${stopAt.toFixed(2)}`))
 }
 
-export function triggerStop(total) {
+// Merges into stop.json only while the same stop is still active, so a --reset or a lift that
+// happened meanwhile is never undone.
+function updateStop(at, update) {
+  const stop = readStop()
+  if (stop?.at !== at) return
+  writeJson(STOP_FILE, { ...stop, ...update })
+}
+
+function summarizeHalt(halt) {
+  const chats = halt.chats || []
+  return {
+    at: halt.at,
+    scannedChats: halt.scannedChats,
+    stopped: chats.filter((c) => c.stopped).length,
+    notified: chats.filter((c) => c.notified).length,
+    failed: chats.filter((c) => c.error).length,
+    chats: chats.map(({ id, title, model, stopped, notified, error }) => ({ id, title, model, stopped, notified, error })),
+  }
+}
+
+async function haltChats(stop) {
+  const { haltChats: enabled, notifyChats } = getChatOptions()
+  if (!enabled) return
+  const template = notifyChats ? readFileSafe(CHAT_MESSAGE_TEMPLATE) : null
+  const message = template ? template.replaceAll('{{LIMIT}}', `$${stop.stopAt.toFixed(2)}`) : null
+  try {
+    const halt = await haltAllChats({ since: Date.now() - DAY_MS, message })
+    updateStop(stop.at, { halt })
+    const summary = summarizeHalt(halt)
+    setStatus({ lastHalt: summary })
+    console.log(`[credit-guard] chats: ${summary.stopped} stopped, ${summary.notified} notified, ${summary.failed} failed`)
+  } catch (error) {
+    updateStop(stop.at, { halt: { at: new Date().toISOString(), error: error.message, chats: [] } })
+    setStatus({ lastHalt: { at: new Date().toISOString(), error: error.message, chats: [] } })
+    console.log(`[credit-guard] halting chats failed: ${error.message}`)
+  }
+}
+
+// While stopped, generations started after the stop are cut too (except each halted chat's reply
+// to the credit-limit message).
+async function keepChatsStopped(stop) {
+  if (!getChatOptions().haltChats || !stop.halt) return
+  const halt = structuredClone(stop.halt)
+  const since = Date.parse(stop.at) - 10 * 60_000
+  const cut = await stopNewGenerations({ since, halt })
+  updateStop(stop.at, { halt })
+  if (cut) console.log(`[credit-guard] ${cut} new chat generation(s) stopped`)
+}
+
+export async function triggerStop(total) {
   const stopAt = getStopAt()
   renderStopMessage(stopAt)
-  writeJson(STOP_FILE, { total, stopAt, at: new Date().toISOString() })
+  const stop = { total, stopAt, at: new Date().toISOString() }
+  writeJson(STOP_FILE, stop)
   installHook()
   const cut = cutRunningCommands()
   console.log(`[credit-guard] last 24h spend $${total.toFixed(2)} reached $${stopAt.toFixed(2)}: Bash blocked, ${cut} running process(es) cut`)
+  await haltChats(stop)
 }
 
 // A --reset keeps the guard from stopping again until 24 hours after the reset.
@@ -232,7 +289,14 @@ async function check() {
     rmSync(STOP_FILE, { force: true })
     console.log(`[credit-guard] last 24h spend fell to $${total.toFixed(2)}: stop lifted`)
   } else if (!stop && total >= stopAt && !dismissedNow()) {
-    triggerStop(total)
+    setStatus({ total, events })
+    await triggerStop(total)
+  } else if (stop) {
+    try {
+      await keepChatsStopped(stop)
+    } catch (error) {
+      console.log(`[credit-guard] keeping chats stopped failed: ${error.message}`)
+    }
   }
   setStatus({ enabled: true, error: null, total, events, window: '24h' })
 }
@@ -295,6 +359,14 @@ async function run() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--status')) {
     console.log(JSON.stringify({ ...readStatus(), key: keyInfo(), stop: readStop() }, null, 2))
+  } else if (process.argv.includes('--chats')) {
+    previewChats(Date.now() - DAY_MS).then(
+      (chats) => console.log(JSON.stringify({ options: getChatOptions(), chats }, null, 2)),
+      (error) => {
+        console.error(error.message)
+        process.exit(1)
+      },
+    )
   } else if (process.argv.includes('--zip')) {
     try {
       const file = createBackupZip()

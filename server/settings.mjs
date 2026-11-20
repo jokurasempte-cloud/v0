@@ -1,7 +1,7 @@
-// Credit limit chosen on the preview screen. It lives in .credit-guard/settings.json (gitignored)
-// and is re-read on every call, so the watcher process picks up a change without a restart.
-// Without a saved value the limit is V0_CREDIT_STOP_AT, or $4.20.
-import { readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+// Settings chosen on the preview screen. They live in .credit-guard/settings.json (gitignored)
+// and are re-read on every call, so the watcher process picks up a change without a restart.
+// Without a saved value the limit is V0_CREDIT_STOP_AT, or $4.20; both chat options default to on.
+import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ensureStateDir, STATE_DIR } from './v0-key.mjs'
 
@@ -11,18 +11,30 @@ export const MAX_STOP_AT = 1000
 
 const inRange = (value) => Number.isFinite(value) && value >= MIN_STOP_AT && value <= MAX_STOP_AT
 
+function readSettings() {
+  try {
+    return JSON.parse(readFileSync(SETTINGS_FILE, 'utf8')) || {}
+  } catch {
+    return {}
+  }
+}
+
+function writeSettings(update) {
+  const next = { ...readSettings(), ...update, updatedAt: new Date().toISOString() }
+  for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key]
+  ensureStateDir()
+  writeFileSync(`${SETTINGS_FILE}.tmp`, JSON.stringify(next, null, 2))
+  renameSync(`${SETTINGS_FILE}.tmp`, SETTINGS_FILE)
+}
+
 export function defaultStopAt() {
   const fromEnv = Number(process.env.V0_CREDIT_STOP_AT)
   return inRange(fromEnv) ? fromEnv : 4.2
 }
 
 function savedStopAt() {
-  try {
-    const value = Number(JSON.parse(readFileSync(SETTINGS_FILE, 'utf8')).stopAt)
-    return inRange(value) ? value : null
-  } catch {
-    return null
-  }
+  const value = Number(readSettings().stopAt)
+  return inRange(value) ? value : null
 }
 
 export function getStopAt() {
@@ -34,7 +46,7 @@ export function stopAtInfo() {
   return { stopAt: saved ?? defaultStopAt(), defaultStopAt: defaultStopAt(), custom: saved !== null, min: MIN_STOP_AT, max: MAX_STOP_AT }
 }
 
-/** Changes whenever the saved limit is written or removed, so the watcher re-checks at once. */
+/** Changes whenever the settings file is written, so the watcher re-checks at once. */
 export function settingsVersion() {
   try {
     return statSync(SETTINGS_FILE).mtimeMs
@@ -53,11 +65,23 @@ export function parseStopAt(input) {
 }
 
 export function saveStopAt(value) {
-  ensureStateDir()
-  writeFileSync(`${SETTINGS_FILE}.tmp`, JSON.stringify({ stopAt: value, updatedAt: new Date().toISOString() }, null, 2))
-  renameSync(`${SETTINGS_FILE}.tmp`, SETTINGS_FILE)
+  writeSettings({ stopAt: value })
 }
 
 export function clearStopAt() {
-  rmSync(SETTINGS_FILE, { force: true })
+  writeSettings({ stopAt: undefined })
+}
+
+/** haltChats: stop every generating v0 chat. notifyChats: also send them the credit-limit message. */
+export function getChatOptions() {
+  const settings = readSettings()
+  const haltChats = settings.haltChats !== false
+  return { haltChats, notifyChats: haltChats && settings.notifyChats !== false }
+}
+
+export function saveChatOptions({ haltChats, notifyChats }) {
+  const update = {}
+  if (typeof haltChats === 'boolean') update.haltChats = haltChats
+  if (typeof notifyChats === 'boolean') update.notifyChats = notifyChats
+  writeSettings(update)
 }
